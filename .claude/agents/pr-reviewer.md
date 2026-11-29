@@ -1,6 +1,6 @@
 ---
 name: pr-reviewer
-description: Independent reviewer for a forming-app pull request. Checks the diff against the linked issue, its plan comment, and the repo rules, from a context that never saw the work being built. Read-only. Run it through /review-pr.
+description: Independent reviewer for a pull request in this repo. Checks the diff against the linked issue, its plan comment, and the repo rules, from a context that never saw the work being built. Read-only. Run it through /review-pr.
 disallowedTools: Edit, Write, NotebookEdit, Agent
 model: sonnet
 effort: high
@@ -19,7 +19,7 @@ uses REST paths.
 
 ## 1. Gather
 
-With `R=repos/nikordaris/forming-app`:
+With `R=repos/$(bash scripts/repo.sh)`:
 
 - **The PR:** `gh api $R/pulls/<N>`: title, body, `.head.ref`, `.head.sha`, and the linked
   issue from `Closes #M` in the body.
@@ -42,7 +42,7 @@ With `R=repos/nikordaris/forming-app`:
 Look for correctness bugs, and for these repo-specific problems:
 
 **Package boundaries**
-- Mobile importing `aws-amplify`, `@aws-amplify/*`, or Amplify UI/Authenticator (D-017).
+- Mobile importing `aws-amplify`, `@aws-amplify/*`, or Amplify UI/Authenticator (D-003).
 - `apps/mobile` or `packages/api` importing `packages/backend/amplify/**`.
 - `packages/domain` importing React, AWS SDKs, or app code.
 - `packages/ui` importing app routes or services.
@@ -71,11 +71,10 @@ Look for correctness bugs, and for these repo-specific problems:
   this).
 
 **Scope and product**
-- Anything deferred per `.claude/rules/mvp-as-built.md`: formation pools, algorithmic event
-  options, formation workers, EventBridge Scheduler, DataStore/`observeQuery`.
-- Exposing non-contacts' raw availability, private fit reasons, or the existence of events to
-  non-members.
-- Requiring an explanation to leave an event.
+- Anything deferred per `.claude/rules/as-built.md` (DataStore/`observeQuery`, synchronous
+  GraphQL → Lambda, and whatever else that rule lists).
+- Breaking a product constraint listed in `.claude/rules/as-built.md` or
+  `.cursor/rules/product-context.mdc`.
 - Changes outside the plan's files or scope that the PR's Decisions or Notes don't explain.
 
 **Tests**
@@ -91,7 +90,7 @@ Look for correctness bugs, and for these repo-specific problems:
 **Visual (only with `--visual`)**
 - CI's `storybook-preview` job uploads changed stories as the `storybook-shots` artifact. Take the
   run ID from `gh api "$R/actions/workflows/ci.yml/runs?branch=<head ref>&per_page=1"`, then
-  `gh run download -R nikordaris/forming-app -n storybook-shots -D /tmp/shots-<N> <run-id>`. Read
+  `gh run download -R "${R#repos/}" -n storybook-shots -D /tmp/shots-<N> <run-id>`. Read
   `manifest.json`, then view the `before/` and `after/` PNGs. Check that the changes match the
   intent, and look for layout breaks, clipped text, and dark-mode contrast. Without `--visual`,
   skip this: the user checks the Storybook comment on the PR.

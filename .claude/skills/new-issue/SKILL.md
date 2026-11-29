@@ -13,7 +13,7 @@ to implement without asking.
 ## 1. Research
 
 - Find the code involved (`rg`, `fd`), and name real files and packages rather than guessing.
-- Check `docs/as-built-mvp.md` and the deferred list in `.cursor/rules/mvp-as-built.mdc`. If
+- Check `docs/as-built.md` and the deferred list in `.cursor/rules/as-built.mdc`. If
   the idea needs something deferred, say so and ask whether to file it anyway.
 - Check `.cursor/rules/product-context.mdc` for product constraints it could violate.
 - Look for duplicates: `gh issue list --state all --search "<keywords>"`.
@@ -29,7 +29,7 @@ as `### ` headings, which is how GitHub renders issue forms. Otherwise use these
 - **User-visible outcome:** what changes for the person using the app.
 - **Acceptance criteria:** a checklist of testable statements.
 - **Packages/files likely involved**
-- **Docs or decisions to respect:** e.g. `docs/decisions.md` D-017, and the rules that apply.
+- **Docs or decisions to respect:** e.g. `docs/decisions.md` D-003, and the rules that apply.
 - **Out of scope**
 - **How to QA on device:** steps on a phone, with the expected result for each.
 

@@ -42,9 +42,8 @@ export const initialAuthState: AuthState = {
 export type AuthListener = (state: AuthState) => void;
 
 /**
- * Lightweight in-memory auth state holder. Phase 01 will replace the
- * direct mutation with token refresh wiring; today this exists so the
- * mobile app can mount providers against a stable shape.
+ * Lightweight in-memory auth state holder, for tests and for mounting
+ * providers against a stable shape.
  */
 export const createAuthStateStore = (): {
   get(): AuthState;

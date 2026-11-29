@@ -1,6 +1,7 @@
 name: Board status
 
-# Applies `status/<name>` labels to the project board, then removes the label. Agents signal
+# Applies `status/<name>` labels to the project board (scripts/repo-config.sh), then removes the
+# label. Agents signal
 # board moves this way because cloud sessions can't reach the board directly: e.g. /work-issue
 # adds `status/in-progress` when it starts and `status/needs-review` when its PR is done or it
 # has a question. `needs-review` moves the card to Needs Review.
@@ -30,7 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: scripts/board-status.sh
+          sparse-checkout: |
+            scripts/board-status.sh
+            scripts/repo-config.sh
+            scripts/repo.sh
           sparse-checkout-cone-mode: false
       - name: Set board status
         env:
@@ -39,6 +43,11 @@ jobs:
           LABEL: ${{ github.event.label.name }}
           NUMBER: ${{ github.event.issue.number }}
         run: |
+          . scripts/repo-config.sh
+          if [ -z "$PROJECT_NUMBER" ]; then
+            echo "::notice::No project board in scripts/repo-config.sh; only removing the $LABEL label."
+            exit 0
+          fi
           if [ -z "$GH_TOKEN" ]; then
             echo "::error::PROJECT_TOKEN secret is missing; can't update the board. Leaving the $LABEL label in place."
             exit 1

@@ -1,8 +1,8 @@
 {
-  "name": "forming-app",
+  "name": "my-app",
   "version": "0.0.0",
   "private": true,
-  "description": "Forming: availability-first social formation app monorepo.",
+  "description": "Expo + Yarn workspaces + Turborepo + Amplify Gen 2 monorepo template.",
   "packageManager": "yarn@4.5.3",
   "engines": {
     "node": ">=20.18.0 <23"
@@ -27,7 +27,8 @@
     "esbuild": "node ./node_modules/esbuild/bin/esbuild",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "init-app": "node scripts/init-app.mjs"
   },
   "devDependencies": {
     "@app/config": "workspace:*",

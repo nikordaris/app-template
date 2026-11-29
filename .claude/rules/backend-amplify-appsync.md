@@ -36,11 +36,9 @@ Use **`a.handler.custom`** with **`.js`** files under `amplify/data/models/<mode
 - Avoid extra pipeline functions whose only job is to copy stash → stash; **denormalize on write** in the model `index.ts` that declares the operation.
 - Combine reads when possible; put **all coordinated writes in one final resolver** using `TransactWriteItems`.
 
-Canonical multi-write patterns: final-step transact resolvers under `amplify/data/models/contact/resolvers/appsync/` and `amplify/data/models/contact-request/resolvers/appsync/`.
-
 ## Multi read or write → `TransactWriteItems`
 
-When multiple rows must commit or fail together, use **`TransactWriteItems`** in the **last** pipeline function under `resolvers/appsync/<operation>/`. Map `ConditionCheckFailed` to `Forbidden` (follow existing transact resolvers in those directories).
+When multiple rows must commit or fail together, use **`TransactWriteItems`** in the **last** pipeline function under `resolvers/appsync/<operation>/`. Map `ConditionCheckFailed` to `Forbidden`.
 
 ## Resolver file conventions
 
@@ -63,9 +61,9 @@ When multiple rows must commit or fail together, use **`TransactWriteItems`** in
 ## Custom operations and codegen
 
 - **AppSync JS pipeline:** wire only in the model `index.ts` + resolver `.js` files under that model’s `resolvers/appsync/` tree.
-- After schema or custom-op changes, run **`yarn codegen:amplify`** from repo root and commit `packages/api/src/generated/` when stable.
+- After schema or custom-op changes, run **`yarn codegen`** from repo root (offline, no AWS) and commit `packages/api/src/generated/` with the schema change. CI's lint job fails on drift.
 - **`owner`** field for owner auth: `sub::<Cognito Username>`—see [`packages/backend/README.md`](../../packages/backend/README.md).
 
 ## Product context
 
-For domain rules (contacts, availability, events), see [`docs/product-model.md`](../../docs/product-model.md) and [`docs/architecture.md`](../../docs/architecture.md)—do not duplicate product essays in resolver comments.
+For domain rules, see [`docs/product.md`](../../docs/product.md) and [`docs/architecture.md`](../../docs/architecture.md)—do not duplicate product essays in resolver comments.

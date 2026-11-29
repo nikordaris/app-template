@@ -16,14 +16,13 @@ Any `@app/*` package may depend on this; run `yarn typecheck` at root after brea
 ## Conventions
 
 - **Branded string IDs** (`UserId`, etc.) via `asUserId`-style helpers—no runtime validation yet (`ids.ts`).
-- Enums as **`const` objects** + derived union types (`lifecycle.ts`, `availability.ts`).
-- **UI copy co-located with domain enums** is intentional (e.g. `availabilityIntentLabels`, emoji in `availability.ts`)—do not duplicate labels in mobile.
-- Pure helpers: `resolveTimeWindow`, `groupSizeBucketRanges`, connection-fit dimensions (`connectionFit.ts`).
-- Consumers map server shapes in `@app/api` (`appViewMappers`) or mobile `services/` (`mapServerSignal.ts`).
+- Enums as **`const` objects** + derived union types, one file per domain area.
+- **UI copy co-located with domain enums** is fine (labels next to the enum they describe)—do not duplicate labels in mobile.
+- Consumers map server shapes in `@app/api` or mobile `services/` (e.g. `services/notes/notes.ts`).
 
 ## Tests
 
-Vitest smoke tests lock enum string values (`src/__tests__/smoke.test.ts`). `yarn test:watch` while editing types.
+Vitest tests lock enum string values and helpers (`src/__tests__/`). `yarn test:watch` while editing types.
 
 ## Docs
 

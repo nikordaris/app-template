@@ -93,19 +93,31 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
       SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      STORYBOOK_URL: ${{ vars.STORYBOOK_URL || 'https://storybook.dwfw4eyhwu66o.amplifyapp.com' }}
     steps:
       - uses: actions/checkout@v7
         with:
           # Full history, so turbo can compare the PR with its base branch.
           fetch-depth: 0
-      - uses: ./.github/actions/setup
+      # STORYBOOK_URL comes from scripts/repo-config.sh. Until it's set there's no site to publish
+      # to, so every later step is skipped.
+      - name: Read repo config
+        id: config
+        run: |
+          . scripts/repo-config.sh
+          echo "STORYBOOK_URL=$STORYBOOK_URL" >>"$GITHUB_ENV"
+          if [ -n "$STORYBOOK_URL" ]; then echo "enabled=true" >>"$GITHUB_OUTPUT"; else
+            echo "::notice::STORYBOOK_URL is empty in scripts/repo-config.sh; not publishing Storybook previews."
+            echo "enabled=false" >>"$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.enabled == 'true'
+        uses: ./.github/actions/setup
       # A story can change without its file changing: stories render app components, which pull
       # in @app/domain, @app/api, and so on. Turbo's package graph answers "does this PR
       # affect a Storybook?" (a changed package, or anything depending on one), plus the few
       # non-package files that shape the preview itself.
       - name: Check for UI changes
         id: scope
+        if: steps.config.outputs.enabled == 'true'
         env:
           BASE: origin/${{ github.base_ref }}
         run: |
@@ -172,7 +184,7 @@ jobs:
           retention-days: 14
 
       - name: Comment on PR
-        if: env.PR != ''
+        if: env.PR != '' && steps.config.outputs.enabled == 'true'
         run: |
           if [ ! -f comment.md ]; then
             printf '%s\n' '<!-- storybook-preview -->' '### Storybook preview' '' \

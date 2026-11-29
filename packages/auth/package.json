@@ -2,7 +2,7 @@
   "name": "@app/auth",
   "version": "0.0.0",
   "private": true,
-  "description": "Forming-owned Cognito User Pools client, token refresh, and token storage interface for Expo Go.",
+  "description": "App-owned Cognito User Pools client, token refresh, and token storage interface for Expo Go.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

@@ -28,6 +28,8 @@ set -euo pipefail
 
 SHARED_BACKEND_BRANCH=main
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=repo-config.sh
+. "$root/scripts/repo-config.sh"
 
 mode() {
   if [ -z "${AWS_PULL_REQUEST_ID:-}" ]; then
@@ -108,15 +110,19 @@ skip_file="$root/.amplify-preview-skip"
 # allows http(s) links. The comment links to main's site, expo-go.html?group=<update group id>,
 # and this page forwards to the exp:// URL the QR code encodes. It lives on main's site so it's
 # there before a PR's first Amplify build finishes. Only a UUID is accepted, so the page can't be
-# used to redirect anywhere else.
+# used to redirect anywhere else. Skipped until `eas init` has given the app an EAS project.
 expo_go_page() {
   local project
-  project="$(node -p "require('$root/apps/mobile/app.json').expo.extra.eas.projectId")"
+  project="$(node -p "require('$root/apps/mobile/app.json').expo.extra?.eas?.projectId ?? ''")"
+  if [ -z "$project" ]; then
+    echo "amplify-preview: no EAS projectId in apps/mobile/app.json; skipping expo-go.html" >&2
+    return
+  fi
   cat >"$1" <<HTML
 <!doctype html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Forming preview</title>
+<title>${APP_DISPLAY_NAME:-App} preview</title>
 <p><a id="open" hidden>Open in Expo Go</a></p>
 <script>
   var group = new URLSearchParams(location.search).get('group') || '';
@@ -133,8 +139,8 @@ HTML
 
 # A PR preview site's landing page. The site only carries this PR's backend config.
 pr_page() {
-  printf '<!doctype html>\n<meta charset="utf-8" />\n<p>Forming PR #%s preview site (%s).</p>\n' \
-    "${AWS_PULL_REQUEST_ID:-}" "$2" >"$1"
+  printf '<!doctype html>\n<meta charset="utf-8" />\n<p>%s PR #%s preview site (%s).</p>\n' \
+    "${APP_DISPLAY_NAME:-App}" "${AWS_PULL_REQUEST_ID:-}" "$2" >"$1"
 }
 
 current="$(mode)"

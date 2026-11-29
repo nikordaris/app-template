@@ -21,10 +21,6 @@
       "Bash(gh project list *)",
       "Bash(gh project item-list *)",
       "Bash(gh project field-list *)",
-      "Bash(gh api /users/nikordaris/projectsV2/2/*)",
-      "Bash(gh api \"/users/nikordaris/projectsV2/2/*)",
-      "Bash(gh api -X POST /users/nikordaris/projectsV2/2/items *)",
-      "Bash(gh api -X PATCH \"/users/nikordaris/projectsV2/2/items/*)",
       "Bash(gh run view *)",
       "Bash(gh run list *)",
       "Bash(gh run download *)",
@@ -33,6 +29,8 @@
       "Bash(git log *)",
       "Bash(git status *)",
       "Bash(bash scripts/board-status.sh *)",
+      "Bash(bash scripts/repo.sh)",
+      "Bash(bash scripts/board-estimate.sh *)",
       "Bash(curl -s https://*.amazonaws.com/*)"
     ]
   },

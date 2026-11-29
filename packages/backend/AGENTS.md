@@ -19,7 +19,7 @@ amplify/data/models/<model>/resolvers/appsync/<operationName>/01-….js
 
 Wire in `amplify/data/models/<model>/index.ts` with `a.handler.custom({ dataSource, entry })`.
 
-**Canonical patterns:** final-step `TransactWriteItems` under `amplify/data/models/contact/resolvers/appsync/` and `contact-request/resolvers/appsync/`.
+Multi-row writes commit in one final-step `TransactWriteItems` resolver.
 
 **AppSync JS:** custom ops in `amplify/data/models/<model>/index.ts` + `resolvers/appsync/`. **Async:** stream/SQS workers in `amplify/functions/`, wired from `amplify/cdk/`—no GraphQL → Lambda.
 
@@ -27,11 +27,11 @@ Wire in `amplify/data/models/<model>/index.ts` with `a.handler.custom({ dataSour
 
 See [`README.md`](README.md) — sandbox, `generate:outputs`, `generate:graphql`, owner field conventions.
 
-**AppSync JS resolvers:** CI runs `@aws-appsync/eslint-plugin` via `yarn test` / `yarn lint:appsync` (APPSYNC_JS runtime rules—catch deploy-time syntax errors locally).
+**AppSync JS resolvers:** `yarn lint` (and `yarn lint:appsync`) runs `@aws-appsync/eslint-plugin` (APPSYNC_JS runtime rules—catch deploy-time syntax errors locally).
 
 ## Product and architecture
 
-- [`docs/architecture.md`](../../docs/architecture.md) — as-built MVP mapping
-- [`docs/product-model.md`](../../docs/product-model.md) — domain concepts
+- [`docs/architecture.md`](../../docs/architecture.md) — as-built system and product mapping
+- [`docs/product.md`](../../docs/product.md) — domain concepts
 
 Full monorepo index: [`../../AGENTS.md`](../../AGENTS.md).

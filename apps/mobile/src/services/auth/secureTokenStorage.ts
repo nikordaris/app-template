@@ -3,8 +3,7 @@ import type { TokenStorage } from '@app/auth';
 
 /**
  * expo-secure-store implementation of @app/auth's TokenStorage.
- * Phase-00 note: do not enable biometric `requireAuthentication` while the
- * app targets Expo Go (per docs/architecture/phase-01-auth-and-source-models.md).
+ * Don't enable biometric `requireAuthentication` while the app targets Expo Go.
  */
 export const secureTokenStorage: TokenStorage = {
   async get(key) {

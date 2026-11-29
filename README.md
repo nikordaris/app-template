@@ -1,14 +1,25 @@
-# forming-app
+# my-app
 
-Monorepo for **Forming**: Yarn workspaces, Turborepo, Expo (mobile), Amplify Gen 2 (backend), and shared TypeScript packages.
+Monorepo template: **Yarn workspaces**, **Turborepo**, **Expo SDK 58** (mobile, Expo Go first), **Amplify Gen 2** (backend), and shared TypeScript packages under `@app/*`. It ships with CI, PR previews, Storybook, and a Claude Code agent workflow, and no product code: an example owner-scoped `Note` feature shows the change flow end to end.
 
-## Product
+<!-- Template: replace the paragraph above with what your app does. -->
 
-Forming helps connected people signal availability, find overlap, and form events without static invites or a public friend graph. Product intent, domain rules, and architecture live in **[docs/README.md](docs/README.md)**. Repo-wide behavior constraints for tools and agents are in **[AGENTS.md](AGENTS.md)**.
+**Starting a new app?** Follow [docs/template-setup.md](docs/template-setup.md): `yarn init-app` renames the placeholders, and each later step (AWS, Expo, Storybook, project board) turns on another part of the pipeline. Until then those steps skip, so CI passes on a fresh copy.
 
-## Published Storybook
+Product intent, domain rules, and architecture live in **[docs/README.md](docs/README.md)**. Repo-wide conventions for tools and agents are in **[AGENTS.md](AGENTS.md)**.
 
-**[storybook.dwfw4eyhwu66o.amplifyapp.com](https://storybook.dwfw4eyhwu66o.amplifyapp.com)** — the design system ([`/ui/`](https://storybook.dwfw4eyhwu66o.amplifyapp.com/ui/)) and mobile screen bodies ([`/mobile/`](https://storybook.dwfw4eyhwu66o.amplifyapp.com/mobile/)), rebuilt on every push to `main`. Each PR that affects either Storybook (directly or through a package it renders) also gets its own copy under `/pr-<N>/` and a comment with before/after screenshots of the stories it changes. The site is unlisted but not password protected, because PR comments embed its screenshots. Setup and local equivalents: [apps/mobile/README.md](apps/mobile/README.md#ui-preview-storybook).
+## What you get
+
+- **Mobile** (`apps/mobile`): Expo Router with owned sign-in / sign-up / confirm screens, a signed-in tab shell, TanStack Query, NativeWind, and a Storybook of screen bodies.
+- **Backend** (`packages/backend`): Cognito email + password auth (pre-token claims, password flows), AppSync on DynamoDB, CDK extensions with per-environment config, tags, and delete-on-destroy.
+- **Clients**: `@app/auth` (Cognito over `fetch`) and `@app/api` (AppSync over `fetch`, generated operations, React Query hooks). No Amplify frontend SDK.
+- **CI** (`.github/workflows/ci.yml`): Prettier, ESLint, typecheck, GraphQL codegen drift, Vitest, and Storybook builds, with cached installs and per-task turbo caches.
+- **Previews**: every PR gets an Amplify preview, an Expo Go preview (QR comment), and a Storybook preview with before/after screenshots. `preview/*` branches get their own backend.
+- **Agents**: issue forms, a PR template, Dependabot, Claude Code skills (`/new-issue`, `/work-issue`, `/verify`, `/review-pr`, `/fix-pr`, `/qa-pr`), an independent reviewer agent, Cursor rules mirrored into `.claude/rules/`, and a board-status workflow driven by `status/*` labels.
+
+## Storybook
+
+Once `STORYBOOK_URL` is set in [`scripts/repo-config.sh`](scripts/repo-config.sh), the design system (`/ui/`) and mobile screen bodies (`/mobile/`) are published there on every push to `main`. Each PR that affects either Storybook (directly or through a package it renders) also gets its own copy under `/pr-<N>/` and a comment with before/after screenshots of the stories it changes. Setup and local equivalents: [apps/mobile/README.md](apps/mobile/README.md#ui-preview-storybook).
 
 ## Workspaces
 
@@ -26,7 +37,7 @@ Install once from the repo root (`yarn install`). Each README lists the scripts 
 
 ## Local development
 
-**Prerequisites:** Node **22** (see `.nvmrc`, matches Amplify Hosting in [`amplify.yml`](amplify.yml)); Node 20.18+ also satisfies `engines` for local work. [Corepack](https://nodejs.org/api/corepack.html) enabled so Yarn 4 matches `packageManager` in `package.json`.
+**Prerequisites:** Node **22** (see `.nvmrc`, matches CI and Amplify Hosting in [`amplify.yml`](amplify.yml)); Node 20.18+ also satisfies `engines` for local work. [Corepack](https://nodejs.org/api/corepack.html) enabled so Yarn 4 matches `packageManager` in `package.json`.
 
 ```bash
 corepack enable
@@ -40,7 +51,7 @@ cd apps/mobile
 yarn start
 ```
 
-Equivalent from the repo root: `yarn workspace @app/mobile start`. After `yarn workspace @app/backend generate:outputs`, restart Expo so `app.config.js` picks up `amplify_outputs.json`; use `apps/mobile/.env` / `EXPO_PUBLIC_APP_*` only when you need overrides or EAS-injected values (see [apps/mobile/README.md](apps/mobile/README.md)).
+Equivalent from the repo root: `yarn workspace @app/mobile start`. After `yarn workspace @app/backend generate:outputs`, restart Expo so `app.config.js` picks up `amplify_outputs.json`; without it the app runs against placeholder config. Use `apps/mobile/.env` / `EXPO_PUBLIC_APP_*` only when you need overrides or EAS-injected values (see [apps/mobile/README.md](apps/mobile/README.md)).
 
 **Repo-wide checks (matches CI):**
 
@@ -80,6 +91,6 @@ yarn turbo run build --filter=@app/mobile...
 yarn workspace @app/backend sandbox
 ```
 
-See [packages/backend/README.md](packages/backend/README.md) for outputs, codegen, and what not to commit. Personal `amplify_outputs.json` is gitignored. GraphQL client codegen: `yarn codegen:amplify` (documented in [docs/architecture.md](docs/architecture.md) and [packages/backend/README.md](packages/backend/README.md)).
+See [packages/backend/README.md](packages/backend/README.md) for outputs, codegen, and what not to commit. Personal `amplify_outputs.json` is gitignored. GraphQL client codegen: `yarn codegen` (offline, from the schema source; documented in [docs/architecture.md](docs/architecture.md) and [packages/backend/README.md](packages/backend/README.md)).
 
 **Pre-commit:** Husky runs `lint-staged` (ESLint + Prettier on staged files) on commit.

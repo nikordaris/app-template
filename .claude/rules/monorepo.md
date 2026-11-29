@@ -26,13 +26,13 @@
 | `packages/ui` | `apps/mobile` | Import app routes or services |
 | `apps/mobile` | End users | Import `packages/backend/amplify/**` |
 
-Mobile uses **`@app/api`** and **`@app/auth`** only—not `aws-amplify`, `@aws-amplify/react-native`, Amplify Authenticator, or Cognito Hosted UI ([D-017](docs/decisions.md)).
+Mobile uses **`@app/api`** and **`@app/auth`** only—not `aws-amplify`, `@aws-amplify/react-native`, Amplify Authenticator, or Cognito Hosted UI ([D-003](../../docs/decisions.md)).
 
 ## Codegen and outputs
 
 - Schema source: `packages/backend/amplify/data/resource.ts`.
-- Regenerate client: `yarn codegen:amplify` from repo root (AWS credentials + deployed stack required).
-- Generated GraphQL artifacts: `packages/api/src/generated/` (commit when stable).
+- Regenerate client: `yarn codegen` from repo root. It builds the AppSync schema locally from the schema source (no AWS, no deployed stack).
+- Generated GraphQL artifacts: `packages/api/src/generated/`, committed with the schema change; CI fails on drift.
 - Do **not** commit personal `amplify_outputs.json` or `.amplify/` sandboxes.
 
 ## Before finishing a change
@@ -41,7 +41,7 @@ From **repo root** (after `yarn install`):
 
 - `yarn turbo run typecheck lint test`
 - `yarn format:check` (or `yarn format` to fix)
-- After schema/backend API changes: `yarn codegen:amplify` and commit `packages/api/src/generated/` when stable
+- After schema/backend API changes: `yarn codegen` and commit `packages/api/src/generated/`
 - If you touched `*.stories.tsx`: `yarn turbo run build-storybook`
 
 Pre-commit (husky): eslint + prettier on staged files via lint-staged.
@@ -54,6 +54,6 @@ Pre-commit (husky): eslint + prettier on staged files via lint-staged.
 ## Where to read more
 
 - Agent index: [`AGENTS.md`](../../AGENTS.md)
-- As-built scope: [`mvp-as-built.mdc`](../../.cursor/rules/mvp-as-built.mdc) (always on)
+- As-built scope: [`as-built.mdc`](../../.cursor/rules/as-built.mdc) (always on)
 - Architecture: [`docs/architecture.md`](../../docs/architecture.md)
 - Backend ops: [`packages/backend/README.md`](../../packages/backend/README.md)

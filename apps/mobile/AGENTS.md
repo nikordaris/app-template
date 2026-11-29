@@ -10,8 +10,8 @@ Path-scoped Cursor rules:
 - [`.cursor/rules/mobile-routes.mdc`](../../.cursor/rules/mobile-routes.mdc) — `(public)` / `(app)`, thin routes
 - [`.cursor/rules/mobile-storybook.mdc`](../../.cursor/rules/mobile-storybook.mdc) — props-only stories, fixtures
 - [`.cursor/rules/ui-design-system.mdc`](../../.cursor/rules/ui-design-system.mdc) — `@app/ui` primitives
-- [`.cursor/rules/monorepo.mdc`](../../.cursor/rules/monorepo.mdc) — no `aws-amplify` in app (D-017)
-- [`.cursor/rules/mvp-as-built.mdc`](../../.cursor/rules/mvp-as-built.mdc) — what is shipped vs deferred
+- [`.cursor/rules/monorepo.mdc`](../../.cursor/rules/monorepo.mdc) — no `aws-amplify` in app (D-003)
+- [`.cursor/rules/as-built.mdc`](../../.cursor/rules/as-built.mdc) — what is shipped vs deferred
 
 ## Layout (short)
 
@@ -25,7 +25,7 @@ Path-scoped Cursor rules:
 ## Provider stack (`app/_layout.tsx`)
 
 ```
-AuthProvider → AppQueryProvider → SignedOutCacheReset → AppApiBridge → AvailabilityProvider
+AuthProvider → AppQueryProvider → SignedOutCacheReset → AppApiBridge → (app-wide domain providers)
 ```
 
 Do not reorder without checking token + cache behavior.
@@ -33,12 +33,12 @@ Do not reorder without checking token + cache behavior.
 ## Data wiring patterns
 
 - Import hooks from `@app/api/react/<domain>` in **`app/`** or **`services/`** only.
-- **`AvailabilityProvider`** (`services/availability/store.tsx`) may embed React Query—do not duplicate list queries in routes.
+- App-wide domain stores (mounted in `app/_layout.tsx`) may embed React Query—do not duplicate their queries in routes.
 - **Feature-scoped stores** wrap React Query for a screen flow. Expose **data**, **metadata** (loading/error), and **`onX` callbacks**—not raw `mutate` / `mutateAsync`.
 - **Navigation stack rules** live in `services/navigation/use*Navigation.ts`; stores call pure helpers with an injected `router` from the route when post-mutation navigation is orchestrated in the store.
 - **Do not** add screen controller hooks in `services/` that bundle data fetching, navigation, `Alert`, and presentation `useState`.
 - Components consume stores via context hooks or props; own ephemeral UI state (`responding`, wizard fields) and `Alert.alert`.
-- Enable queries when: `signedIn && ownerUserId.length > 0` (or `userId != null` on profile routes).
+- Enable queries only when signed in (`status === 'signed_in'`), plus any required ids.
 - Map **`AppApiError`** to strings for UI: `e instanceof AppApiError ? e.message : '…'`.
 - Focus refresh: `AppQueryProvider` wires TanStack `focusManager` to React Native `AppState` with `refetchOnWindowFocus: true` (respects `staleTime`). Avoid per-screen `useFocusEffect` + broad `invalidateQueries`.
 - AppSync uses Cognito **ID token** via `AppApiBridge`.
@@ -49,37 +49,21 @@ Each tab page: **parse params** (if any) → **mount Provider** (with `router` w
 
 | Route | Provider | Screen | Navigation hook |
 | --- | --- | --- | --- |
-| `availability/index` | — (global `AvailabilityProvider`) | `AvailabilityHomeScreen` | `useAvailabilityHomeNavigation` |
-| `availability/new/time` | — | `WizardTimeScreen` | `useAvailabilityWizardNavigation` |
-| `availability/new/specific-time` | — | `WizardSpecificTimeScreen` | `useAvailabilityWizardNavigation` |
-| `availability/new/intent` | — | `WizardIntentScreen` | `useAvailabilityWizardNavigation` |
-| `availability/pick-date` | — | `PickDateScreen` | `useAvailabilityWizardNavigation` |
-| `availability/[signalId]/index` | `AvailabilitySignalDeckProvider` | `AvailabilitySignalScreen` | `useAvailabilitySignalDeckNavigation` |
-| `availability/[signalId]/review` | `AvailabilitySignalDeckProvider` (`mode="review"`) | `AvailabilitySignalScreen` | `useAvailabilitySignalDeckNavigation` |
-| `availability/[signalId]/forming-event` | `AppEventCreateProvider` | `AppEventCreateScreen` | `useAppEventCreateNavigation` |
-| `availability/event/[eventId]` | `AppEventViewProvider` | `AppEventViewScreen` | `useAppEventViewNavigation` |
-| `events/[eventId]/index` | `AppEventViewProvider` | `AppEventViewScreen` | `useAppEventViewNavigation` |
-| `events/calendar/day` | `CalendarEventsProvider` (layout) | `EventsCalendarDayScreen` | `useEventsCalendarNavigation` |
-| `events/calendar/week` | `CalendarEventsProvider` (layout) | `EventsCalendarWeekScreen` | `useEventsCalendarNavigation` |
-| `events/calendar/month` | `CalendarEventsProvider` (layout) | `EventsCalendarMonthScreen` | `useEventsCalendarNavigation` |
-| `profile/index` | `ProfileHomeProvider` | `ProfileHomeScreen` | `useProfileNavigation` |
-| `profile/contacts` | `ContactsProvider` | `ContactsScreen` | `useContactsNavigation` |
-| `profile/contact-requests` | `ContactRequestsProvider` | `ContactRequestsScreen` | `useContactRequestsNavigation` |
-| `profile/contact/[contactId]` | `ContactDetailProvider` | `ContactDetailScreen` | `useContactDetailNavigation` |
-| `profile/account-settings` | — | `AccountSettingsScreen` | `useAccountSettingsNavigation` |
-| `(app)/dev-tools` (hidden; build setting + `DEVTOOLS` group) | `DevToolsProvider` | `DevToolsScreen` | `useDevToolsNavigation` |
+| `home/index` | `NotesProvider` | `NotesScreen` | — |
+| `settings/index` | — | `SettingsScreen` | `useSettingsNavigation` |
 
-Redirect-only routes (`events/index`, `events/calendar/index`) need no refactor.
+Add a row for each new route.
 
 ## Reference implementations
 
 | Pattern | Follow |
 | --- | --- |
-| Thin tab route | `availability/[signalId]/index.tsx` |
-| Feature store + screen + nav | `AvailabilitySignalDeckProvider` + `AvailabilitySignalScreen` + `useAvailabilitySignalDeckNavigation` |
-| Forming event view | `AppEventViewProvider` + `AppEventViewScreen` + `useAppEventViewNavigation` |
+| Thin tab route | `app/(app)/(tabs)/home/index.tsx` |
+| Feature store + screen | `NotesProvider` (`services/notes/notesStore.tsx`) + `NotesScreen` |
+| Pure mappers + tests | `services/notes/notes.ts` + `notes.test.ts` |
+| Navigation hook | `useSettingsNavigation` + `SettingsScreen` |
 | Auth screen | `app/(public)/sign-in.tsx` + `SignInContent` |
-| Storybook | `AvailabilitySignalDeckContent.stories.tsx` + `src/testing/fixtures/` |
+| Storybook | `NotesContent.stories.tsx` + `src/testing/fixtures/notes.ts` |
 
 ## Verification
 

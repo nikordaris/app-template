@@ -1,7 +1,6 @@
 name: Spike
 description: A time-boxed investigation whose output is a decision or a doc, not shipped code.
 labels: ['type/spike']
-projects: ['nikordaris/2']
 body:
   - type: dropdown
     id: area

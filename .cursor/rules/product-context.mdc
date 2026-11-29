@@ -3,23 +3,24 @@ description: Short product constraints for feature work—links to full docs
 alwaysApply: false
 ---
 
-# Product context (Forming)
+# Product context
 
-Use when implementing features that touch coordination, privacy, or social dynamics. Full detail: [`docs/product-model.md`](../../docs/product-model.md).
+<!-- Template: fill this in from docs/product.md once the product brief exists. Agents read it
+(on demand) before planning feature work, so keep it to the constraints they'd otherwise miss. -->
+
+Use when implementing features that touch the product's core loop, privacy, or social dynamics.
+Full detail: [`docs/product.md`](../../docs/product.md).
 
 ## Constraints agents often miss
 
-- **Availability-first** — events emerge from overlap and intent; not static invites or managed groups.
-- **Connection-safe formation** — include users in events only when at least one first-degree connection is also in the set; still allow meeting extended connections via anchors.
-- **Private fit signals** — asymmetric, never shown to the connection; not public relationship labels.
-- **No judgment on bail** — users can leave without required explanations.
-- **People fit vs activity fit** — weight people fit higher when availability intent is social; activity is often the excuse to see certain people.
-- **Subsets over full attendance** — viable smaller groups beat waiting for everyone.
+- _Add the product rules a reasonable engineer would get wrong without being told._
 
 ## Lifecycle language
 
-Formation pool → event option → forming → locked → completed / expired / canceled. See [`docs/product-model.md`](../../docs/product-model.md).
+Name the core entities and their states here, so code, analytics, and UX share one vocabulary.
 
 ## As-built vs future
 
-[`docs/architecture.md`](../../docs/architecture.md) maps PRD concepts to current AppSync models and Lambdas; deferred pipeline/workers are documented there—do not assume they exist in code yet.
+[`docs/architecture.md`](../../docs/architecture.md) maps product concepts to the current
+AppSync models and Lambdas; [`docs/as-built.md`](../../docs/as-built.md) says what is deferred.
+Do not assume deferred pieces exist in code yet.

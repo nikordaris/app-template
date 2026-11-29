@@ -10,7 +10,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Expo SDK 54 pins React, React Native, and the native modules Expo Go ships with; a
+      # The Expo SDK pins React, React Native, and the native modules Expo Go ships with; a
       # version outside those pins can crash in Expo Go. Upgrade them only with the SDK, via
       # `npx expo install --fix`. No `update-types` means every update is ignored.
       - dependency-name: 'expo'

@@ -1,5 +1,5 @@
 /**
- * Base flat ESLint config for Forming TypeScript packages.
+ * Base flat ESLint config for workspace TypeScript packages.
  * Workspaces consume this via their own `eslint.config.cjs`.
  */
 const tseslint = require('typescript-eslint');

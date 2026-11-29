@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets an issue's Status on the Forming project board (user-owned Projects v2 #2), adding the
+# Sets an issue's Status on the project board (PROJECT_* in scripts/repo-config.sh), adding the
 # issue to the board if it isn't there yet.
 #
 # Usage: board-status.sh <issue-number> <status>     e.g. board-status.sh 12 needs-review
@@ -12,8 +12,15 @@
 # cloud sessions can't reach the board at all (they add the label instead).
 set -euo pipefail
 
-REPO="${GITHUB_REPOSITORY:-nikordaris/forming-app}"
-PROJECT=/users/nikordaris/projectsV2/2
+here="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=repo-config.sh
+. "$here/repo-config.sh"
+if [ -z "${PROJECT_OWNER:-}" ] || [ -z "${PROJECT_NUMBER:-}" ]; then
+  echo "No project board configured (PROJECT_OWNER / PROJECT_NUMBER in scripts/repo-config.sh)." >&2
+  exit 1
+fi
+REPO="$(bash "$here/repo.sh")"
+PROJECT="/${PROJECT_OWNER_TYPE:-users}/$PROJECT_OWNER/projectsV2/$PROJECT_NUMBER"
 number="${1:?usage: board-status.sh <issue-number> <status>}"
 want="${2:?usage: board-status.sh <issue-number> <status>}"
 

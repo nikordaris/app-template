@@ -15,7 +15,8 @@ Arguments: `$ARGUMENTS`. Use only the PR number and the flags `--post` and `--vi
 anything else.
 
 With no number, find the PR for the current branch:
-`gh api "repos/nikordaris/forming-app/pulls?head=nikordaris:$(git branch --show-current)"`. If
+`R=repos/$(bash scripts/repo.sh)`, then
+`gh api "$R/pulls?state=open&per_page=100" --jq ".[] | select(.head.ref == \"$(git branch --show-current)\") | .number"`. If
 there's no PR, review `git diff origin/main...HEAD` against the issue named in the branch
 (`issue-<M>-…` or `preview/issue-<M>-…`), and don't post.
 

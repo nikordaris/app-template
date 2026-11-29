@@ -1,7 +1,6 @@
 name: Chore
 description: Maintenance, refactoring, tooling, or CI work with no user-visible change.
 labels: ['type/chore']
-projects: ['nikordaris/2']
 body:
   - type: dropdown
     id: area

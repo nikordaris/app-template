@@ -25,7 +25,7 @@ Import screen building blocks from **`@app/ui`** (`Screen`, `Stack`, `Text`, `Bu
 | Location | Owns |
 | --- | --- |
 | `packages/ui/src/primitives/` | Low-level primitives (`Button`, `Text`, `Screen`, …) |
-| `packages/ui/src/components/` | Shared product widgets (`AvailabilityCard`, `AppTabBar`, …) |
+| `packages/ui/src/components/` | Shared widgets (`AppTabBar`, `EmptyState`, `LoadingState`, …) |
 | `apps/mobile/src/components/` | App-specific screen bodies composing `@app/ui` |
 
 ## Storybook (UI package)

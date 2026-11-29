@@ -23,6 +23,13 @@ yarn format:check
 `.cursor/rules/`. If it reports drift, run
 `node scripts/claude-rules.mjs --write`.
 
+## Repo identifiers
+
+Commands below write `$R` for `repos/<owner>/<repo>`: set it with `R=repos/$(bash scripts/repo.sh)`.
+Per-app settings (project board, Amplify app id, Storybook URL, display name) live in
+[`scripts/repo-config.sh`](../../scripts/repo-config.sh); read it with `. scripts/repo-config.sh`.
+A feature whose setting is empty there is off, so say so instead of debugging it.
+
 ## Agent workflow
 
 The user follows agent work on GitHub, often from a phone, and doesn't read chat transcripts.
@@ -49,12 +56,12 @@ marker (or `<!-- fix-pr -->`). Agents post as the user, so a comment with no mar
 author is from the user.
 
 An inline comment needs a line that's in the PR's diff:
-`gh api repos/nikordaris/forming-app/pulls/<PR>/comments -f commit_id=<head sha> -f path=<file> -F line=<n> -f side=RIGHT -f body='<!-- agent-note -->…'`.
+`gh api $R/pulls/<PR>/comments -f commit_id=<head sha> -f path=<file> -F line=<n> -f side=RIGHT -f body='<!-- agent-note -->…'`.
 
 ### The agent PR body
 
 Keep this layout, and rewrite the whole body each time it's updated
-(`gh api -X PATCH repos/nikordaris/forming-app/pulls/<PR> -F body=@<file>`):
+(`gh api -X PATCH $R/pulls/<PR> -F body=@<file>`):
 
 ```markdown
 Closes #N
@@ -180,12 +187,12 @@ session's current branch.
   completely ("GitHub GraphQL is not available from Claude Code sessions"), and `gh pr …` and
   `gh issue …` are built on it, so they fail with a 403. `gh` itself is present only if the
   environment's setup script installed it (`command -v gh`). REST equivalents:
-  - read an issue: `gh api repos/nikordaris/forming-app/issues/<N>` (and `/comments`)
-  - list PRs: `gh api 'repos/nikordaris/forming-app/pulls?state=open'`
-  - open a PR: `gh api repos/nikordaris/forming-app/pulls -f title=… -f head=<branch> -f base=main -F body=@<file>`
-  - comment: `gh api repos/nikordaris/forming-app/issues/<N>/comments -F body=@<file>`
+  - read an issue: `gh api $R/issues/<N>` (and `/comments`)
+  - list PRs: `gh api "$R/pulls?state=open"`
+  - open a PR: `gh api $R/pulls -f title=… -f head=<branch> -f base=main -F body=@<file>`
+  - comment: `gh api $R/issues/<N>/comments -F body=@<file>`
 - **The Projects board is unreachable.** The proxy only allows repository paths
-  (`repos/nikordaris/forming-app/…`) and returns 403 "sessions are bound to their configured
+  (`repos/<owner>/<repo>/…`) and returns 403 "sessions are bound to their configured
   repositories" for the board's `/users/…` paths. Change Status with a signal label instead
   (see "Issues and board"); labels are repository data, so that works. Estimates can't be set
   from the cloud: tell the user the number.
@@ -200,14 +207,15 @@ Each piece of information lives in exactly one place:
 | Part of the code | `area/*` label(s): mobile, backend, api, auth, ui, domain, ci, docs |
 | Size | **Estimate** board field, in days: 0.5, 1, 2, 3, or 5. Split anything over 3. |
 | Workflow stage | **Status** board field (below). `blocked` label for anything waiting on something else. |
-| Release stage | Milestone: M1 Minimum Usable Product, M2 Alpha Ready, M3 Beta Ready, M4 Open Access (each milestone's description gives its exit bar). Formation-engine work (pools, generated options, scheduler workers) has no milestone and stays deferred unless an issue explicitly scopes it. |
+| Release stage | Milestone, one per release stage (each milestone's description gives its exit bar). Work the as-built rule defers has no milestone and stays deferred unless an issue explicitly scopes it. |
 
 `area/backend` work can be written and codegen'd in a cloud session, but deploying or seeding a
 sandbox needs AWS, so anything that has to be exercised against a live backend is local work.
 
 ### Status: handoffs between the user and the agent
 
-The board is GitHub Projects v2 **#2 "Forming"** (owner `nikordaris`). Review and QA happen on
+The board is the GitHub Projects v2 board named by `PROJECT_*` in `scripts/repo-config.sh`. It needs
+a **Status** field with the options below and a number field named **Estimate**. Review and QA happen on
 the PR, before merge, so merging means done.
 
 | Status | Set by |
@@ -225,20 +233,18 @@ name in lowercase with hyphens). The `Board status` workflow (`.github/workflows
 removes the label a few seconds later. Add it with the built-in GitHub tools, or:
 
 ```bash
-gh api repos/nikordaris/forming-app/issues/<N>/labels -f 'labels[]=status/needs-review'
+gh api $R/issues/<N>/labels -f 'labels[]=status/needs-review'
 ```
 
 Locally you can also set it directly: `bash scripts/board-status.sh <N> needs-review`.
 
-**Estimate** (field 417535071) can only be set from a local session:
+**Estimate** can only be set from a local session:
 
 ```bash
-ITEM=$(gh api "/users/nikordaris/projectsV2/2/items?per_page=100" --paginate \
-  --jq ".[] | select(.content.number == <N>) | .id")
-echo '{"fields":[{"id":417535071,"value":2}]}' |
-  gh api -X PATCH "/users/nikordaris/projectsV2/2/items/$ITEM" --input -
-# Read the board, including Status (field 417507096) and Estimate:
-gh api "/users/nikordaris/projectsV2/2/items?per_page=100&fields=417507096,417535071" --paginate
+bash scripts/board-estimate.sh <N> 2
+# Read the board, including Status and Estimate:
+. scripts/repo-config.sh
+gh api "/$PROJECT_OWNER_TYPE/$PROJECT_OWNER/projectsV2/$PROJECT_NUMBER/items?per_page=100" --paginate
 ```
 
 Issue forms live in `.github/ISSUE_TEMPLATE/`. `/new-issue` writes their field labels as `### `
@@ -268,16 +274,16 @@ your own sandbox, or to test a change before pushing it.
 
 The `App preview` workflow runs on each push (`pull_request`) and when Amplify's check completes
 (`check_run`, from `main`'s copy). Its "Decide what to publish" step logs why it did or didn't
-publish: `gh api 'repos/nikordaris/forming-app/actions/workflows/app-preview.yml/runs?per_page=10'`,
+publish: `gh api "$R/actions/workflows/app-preview.yml/runs?per_page=10"`,
 then read that run's log. A status reading "Waiting for this PR's backend to deploy" on a
 `preview/*` PR depends on Amplify: diagnose its build with the `aws-api` MCP (read-only; see
-"Cloud sessions"). Amplify app `forming-app` is `dln66vifv9j21`, and each PR's preview is Amplify
+"Cloud sessions"). The Amplify app is `AMPLIFY_APP_ID` in `scripts/repo-config.sh` (`$APP` below), and each PR's preview is Amplify
 branch `pr-<N>`.
 
-1. **GitHub:** `gh api repos/nikordaris/forming-app/commits/<head sha>/check-runs` and find
+1. **GitHub:** `gh api $R/commits/<head sha>/check-runs` and find
    "AWS Amplify Console Web Preview". Its `details_url` ends in `/pr-<N>/<job id>`.
 2. **No check at all:** Amplify never picked up the push. `aws amplify list-branches --app-id
-   dln66vifv9j21` shows whether `pr-<N>` exists; if it does, `list-jobs --branch-name pr-<N>`
+   $APP` shows whether `pr-<N>` exists; if it does, `list-jobs --branch-name pr-<N>`
    shows whether any job has the PR's head commit (`commitId`). Dependabot PRs get no Expo
    preview by design.
    A check that seems missing may sit on an older commit: Amplify finishes the running job and
@@ -290,7 +296,7 @@ branch `pr-<N>`.
    (the PR closed); nothing will ever finish that check.
 4. **Check failed:** `get-job`, then `curl -s` the failing step's `logUrl`. For a `preview/*` PR
    whose backend deploy failed, read the CloudFormation events of its stacks, named
-   `amplify-dln66vifv9j21-pr<N>-branch-*` (`list-stacks`, then `describe-stack-events` on the root
+   `amplify-$APP-pr<N>-branch-*` (`list-stacks`, then `describe-stack-events` on the root
    and on the nested stack that failed first).
 5. **Check succeeded, Expo preview still pending or failed:** read the `App preview` run's log
    (above).

@@ -5,7 +5,7 @@ Cognito User Pools over `fetch`; token storage interface for the mobile app.
 ## Coding rules
 
 - [`.cursor/rules/auth-package.mdc`](../../.cursor/rules/auth-package.mdc) — tokens, storage, errors
-- [`.cursor/rules/monorepo.mdc`](../../.cursor/rules/monorepo.mdc) — no Amplify RN (D-017)
+- [`.cursor/rules/monorepo.mdc`](../../.cursor/rules/monorepo.mdc) — no Amplify RN (D-003)
 
 ## Layout
 

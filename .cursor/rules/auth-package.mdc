@@ -8,13 +8,13 @@ alwaysApply: false
 
 ## Role
 
-Forming-owned **Cognito User Pools** over HTTPS (`fetch` + `X-Amz-Target`). No `aws-amplify`, no Amplify RN SDKs, no Hosted UI.
+App-owned **Cognito User Pools** over HTTPS (`fetch` + `X-Amz-Target`). No `aws-amplify`, no Amplify RN SDKs, no Hosted UI.
 
 ## Conventions
 
 - **Unauthenticated** Cognito IdP calls use `fetch` (no SigV4 for those APIs).
 - **`TokenStorage`** is an interface; the app implements it (`apps/mobile/src/services/auth/secureTokenStorage.ts` with `expo-secure-store`).
-- Storage keys: `forming.auth.*` namespace (`TOKEN_KEYS` in `tokenStore.ts`).
+- Storage keys: `app.auth.*` namespace (`TOKEN_KEYS` in `tokenStore.ts`).
 - Helpers: `persistCognitoTokens`, `loadStoredTokenMeta`, `clearCognitoTokens`; `createAuthStateStore` for tests.
 - JWT helpers: `cognitoSubFromIdToken`, `decodeJwtPayload` — display/bootstrap only; **AppSync authorizes server-side**.
 - Errors: `AuthRequestError` (optional `cognitoErrorType`); Cognito `__type` in 200 bodies is treated as failure.

@@ -17,7 +17,7 @@ built-in GitHub tools or `gh api` REST paths; `gh pr …` and `gh issue …` fai
 
 ## 1. Read the issue, and find out whether this is a start or a resume
 
-With `R=repos/nikordaris/forming-app`: read `gh api $R/issues/N` and its `/comments`. Stop and
+With `R=repos/$(bash scripts/repo.sh)`: read `gh api $R/issues/N` and its `/comments`. Stop and
 say why if the issue is closed or labeled `blocked`.
 
 Look for an open PR whose body contains `Closes #N`
@@ -48,7 +48,7 @@ the Status's **Next** names.
 ## 2. Read what the issue relies on
 
 Read every doc or decision the issue names. For feature work, also read
-`.cursor/rules/product-context.mdc`, and check `docs/as-built-mvp.md` so you don't build
+`.cursor/rules/product-context.mdc`, and check `docs/as-built.md` so you don't build
 something deferred. If the issue asks for a deferred item, stop and say so.
 
 If you don't yet know which code the change touches, have an `Explore` subagent find it and
@@ -105,7 +105,7 @@ can resume and so `/review-pr` has something to check against. Go straight to st
 Ask only for a **one-way door**: a choice that's expensive to reverse once merged, and where the
 options lead to different products, so the issue and docs don't settle it. For example: a
 schema or data shape that existing records will depend on, a product rule from
-`docs/product-model.md` the issue leaves open, or something a user would see that contradicts
+`docs/product.md` the issue leaves open, or something a user would see that contradicts
 the issue. Expect zero of these on most issues. Everything else (naming, file layout, which
 helper to use, test structure, UI details the issue doesn't specify) is yours to decide: pick
 the option that fits the existing code, record it under **Decisions** with the alternative you

@@ -1,6 +1,6 @@
 # @app/auth
 
-Forming-owned **Cognito User Pools** surface (HTTPS / `fetch`) and a **token storage** interface. No `aws-amplify` dependency. The mobile app supplies `expo-secure-store` as the storage implementation.
+App-owned **Cognito User Pools** surface (HTTPS / `fetch`) and a **token storage** interface. No `aws-amplify` dependency. The mobile app supplies `expo-secure-store` as the storage implementation.
 
 ## Local development
 

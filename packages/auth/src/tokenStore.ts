@@ -1,10 +1,10 @@
 /**
- * Storage contract for the Forming auth client. apps/mobile injects a
+ * Storage contract for the auth client. apps/mobile injects a
  * concrete implementation backed by expo-secure-store. Tests can supply an
  * in-memory implementation.
  *
- * Per phase-00-foundation.md, the auth package owns the interface; the app
- * owns the platform-specific implementation.
+ * The auth package owns the interface; the app owns the platform-specific
+ * implementation.
  */
 export interface TokenStorage {
   get(key: string): Promise<string | null>;
@@ -13,10 +13,10 @@ export interface TokenStorage {
 }
 
 export const TOKEN_KEYS = {
-  AccessToken: 'forming.auth.accessToken',
-  IdToken: 'forming.auth.idToken',
-  RefreshToken: 'forming.auth.refreshToken',
-  ExpiresAt: 'forming.auth.expiresAt',
+  AccessToken: 'app.auth.accessToken',
+  IdToken: 'app.auth.idToken',
+  RefreshToken: 'app.auth.refreshToken',
+  ExpiresAt: 'app.auth.expiresAt',
 } as const;
 
 export type TokenKey = (typeof TOKEN_KEYS)[keyof typeof TOKEN_KEYS];

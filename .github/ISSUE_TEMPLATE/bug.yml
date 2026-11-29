@@ -1,7 +1,6 @@
 name: Bug
 description: Something is broken.
 labels: ['type/bug']
-projects: ['nikordaris/2']
 body:
   - type: dropdown
     id: area

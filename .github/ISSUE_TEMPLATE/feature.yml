@@ -1,13 +1,12 @@
 name: Feature
 description: A new user-visible capability.
 labels: ['type/feature']
-projects: ['nikordaris/2']
 body:
   - type: markdown
     attributes:
       value: |
         This issue is the prompt for `/work-issue`, so write it to be implementable without
-        follow-up questions. Check `docs/as-built-mvp.md` first: deferred architecture needs to
+        follow-up questions. Check `docs/as-built.md` first: deferred architecture needs to
         be scoped explicitly.
   - type: dropdown
     id: area
@@ -41,7 +40,7 @@ body:
     id: docs
     attributes:
       label: Docs or decisions to respect
-      description: e.g. `docs/decisions.md` D-017, `docs/product-model.md` sections, rules in `.cursor/rules/`.
+      description: e.g. `docs/decisions.md` D-003, `docs/product.md` sections, rules in `.cursor/rules/`.
   - type: textarea
     id: out-of-scope
     attributes:

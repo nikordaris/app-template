@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Product and architecture docs
-    url: https://github.com/nikordaris/forming-app/tree/main/docs
-    about: Product model, MVP spec, as-built matrix, and decisions.
+    url: https://github.com/OWNER/REPO/tree/main/docs
+    about: Product brief, architecture, as-built scope, and decisions.

@@ -17,7 +17,7 @@ Expo Router lives under **`app/`**. Shared code lives under **`src/`**.
 | `src/components/` | Presentational **body**: cards, forms, lists; ephemeral UI state and `Alert`. May import `libs` and `services` store hooks | `Screen` wrapper or stack layout; importing `app/` as a module; `@app/api/react` |
 | `src/components/<feature>/hooks/` | UI-only behavior (focus, animation, local form wiring) | Fetching or mutating remote data directly |
 | `src/services/` | Auth session, React Query provider, API bridge, **domain/feature stores** (may embed RQ; expose data + `onX` callbacks), **navigation helpers** (`services/navigation/`), pure mappers | Importing `components` or `app/`; screen controller hooks (data + nav + Alert + UI state) |
-| `src/libs/` | **Infra-only** utilities (stdlib + published packages) | Imports from `app/`, `services`, or `components`; Forming domain rules |
+| `src/libs/` | **Infra-only** utilities (stdlib + published packages) | Imports from `app/`, `services`, or `components`; app domain rules |
 
 ## Import boundaries (strict)
 
@@ -31,19 +31,19 @@ Expo Router lives under **`app/`**. Shared code lives under **`src/`**.
 In `app/_layout.tsx`:
 
 ```
-AuthProvider → AppQueryProvider → SignedOutCacheReset → AppApiBridge → AvailabilityProvider
+AuthProvider → AppQueryProvider → SignedOutCacheReset → AppApiBridge → (app-wide domain providers)
 ```
 
 - `AppApiBridge` supplies `AppApiProvider` with Cognito **ID token** from auth.
 - `SignedOutCacheReset` clears React Query cache on sign-out.
-- Domain stores (e.g. `AvailabilityProvider` in `services/availability/store.tsx`) may call `@app/api/react` hooks—valid pattern; do not duplicate the same queries in routes.
-- Feature-scoped providers (e.g. `AvailabilitySignalDeckProvider`, `AppEventViewProvider`) wrap queries/mutations for one screen flow. Expose **data**, **metadata**, and **`onX`** handlers—not raw `mutate` / `mutateAsync`. Use `mutation.mutate(vars, { onSuccess, onError, onSettled })` inside the store.
+- App-wide domain stores mount in `app/_layout.tsx` after `AppApiBridge` and may call `@app/api/react` hooks—valid pattern; do not duplicate the same queries in routes.
+- Feature-scoped providers (e.g. `NotesProvider` in `services/notes/notesStore.tsx`) wrap queries/mutations for one screen flow. Expose **data**, **metadata**, and **`onX`** handlers—not raw `mutate` / `mutateAsync`. Use `mutation.mutate(vars, { onSuccess, onError, onSettled })` inside the store.
 - Tab/stack navigation rules belong in `services/navigation/`; stores receive `router` from the route.
 
 ## API and data
 
 - Import hooks from **`@app/api/react/<domain>`** in **`app/`** or **`services/`** only.
-- Query `enabled` pattern: `signedIn && ownerUserId.length > 0` (see tab routes).
+- Query `enabled` pattern: only when signed in (`status === 'signed_in'`), plus any required ids.
 - Map **`AppApiError`** to user-facing strings in stores or routes before passing to components (`e instanceof AppApiError ? e.message : '…'`).
 - Refetch on focus: `AppQueryProvider` wires TanStack `focusManager` to React Native `AppState` with `refetchOnWindowFocus: true` (respects `staleTime`). Avoid per-screen `useFocusEffect` + broad `invalidateQueries`.
 - **`components`** consume stores via context hooks or props—no `@app/api/react` in presentational bodies.
@@ -58,8 +58,8 @@ Avoid long `../` chains from routes; prefer `@/`.
 ## Conventions
 
 - **New tab route:** mount providers in `app/` if needed, render `src/components/<feature>/XxxScreen` or `*Content` for the body.
-- **New infra helper:** `src/libs/` only if generic with no Forming domain meaning.
-- **New forming-specific pure helper:** `src/services/<domain>/` (not `libs/` by default).
+- **New infra helper:** `src/libs/` only if generic with no app domain meaning.
+- **New app-specific pure helper:** `src/services/<domain>/` (not `libs/` by default).
 
 ## Backend config
 

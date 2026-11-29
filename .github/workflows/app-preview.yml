@@ -25,10 +25,6 @@ permissions:
   pull-requests: write
   statuses: write
 
-env:
-  # Amplify app `forming-app`. PR previews are its branches `pr-<N>`.
-  AMPLIFY_APP_ID: dln66vifv9j21
-
 jobs:
   publish:
     # Dependabot and fork PRs get no secrets, so no preview.
@@ -38,7 +34,7 @@ jobs:
         github.actor != 'dependabot[bot]' &&
         !startsWith(github.event.pull_request.head.ref, 'dependabot/')) ||
       (github.event_name == 'check_run' &&
-        github.event.check_run.app.slug == 'aws-amplify-us-east-1' &&
+        startsWith(github.event.check_run.app.slug, 'aws-amplify-') &&
         github.event.check_run.name == 'AWS Amplify Console Web Preview' &&
         !startsWith(github.event.check_run.check_suite.head_branch, 'dependabot/'))
     runs-on: ubuntu-latest
@@ -60,8 +56,26 @@ jobs:
       # checks out the commit to publish over it.
       - uses: actions/checkout@v7
 
+      # AMPLIFY_APP_ID (the Amplify app whose `pr-<N>` branches are the PR previews) and the
+      # display name come from scripts/repo-config.sh. Previews stay off until it and the
+      # EXPO_TOKEN secret are set (docs/template-setup.md).
+      - name: Read repo config
+        id: config
+        env:
+          HAS_EXPO_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}
+        run: |
+          . scripts/repo-config.sh
+          printf '%s\n' "AMPLIFY_APP_ID=$AMPLIFY_APP_ID" "APP_DISPLAY_NAME=$APP_DISPLAY_NAME" >>"$GITHUB_ENV"
+          if [ -n "$AMPLIFY_APP_ID" ] && [ "$HAS_EXPO_TOKEN" = true ]; then
+            echo "enabled=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::Expo previews are off: set AMPLIFY_APP_ID in scripts/repo-config.sh and the EXPO_TOKEN secret."
+            echo "enabled=false" >>"$GITHUB_OUTPUT"
+          fi
+
       - name: Decide what to publish
         id: r
+        if: steps.config.outputs.enabled == 'true'
         env:
           PR: ${{ github.event.pull_request.number }}
         run: |
@@ -145,7 +159,7 @@ jobs:
         if: steps.scope.outputs.app == 'true'
         run: |
           label="$(printf '%s' "${BRANCH#preview/}" | sed -E "s/^issue-$PR-//" | cut -c1-24)"
-          echo "APP_NAME=Forming #$PR · $label" >>"$GITHUB_ENV"
+          echo "APP_NAME=$APP_DISPLAY_NAME #$PR · $label" >>"$GITHUB_ENV"
 
       - uses: expo/expo-github-action/preview@v9
         id: preview

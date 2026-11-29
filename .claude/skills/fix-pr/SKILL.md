@@ -21,7 +21,7 @@ workflow" in `.claude/rules/claude.md`: the comment markers, the agent PR body,
 
 ## 1. Gather
 
-With `R=repos/nikordaris/forming-app`:
+With `R=repos/$(bash scripts/repo.sh)`:
 
 - **The PR:** `gh api $R/pulls/<PR>`. Note the head branch (`.head.ref`), the head commit
   (`.head.sha`), and the linked issue from `Closes #N` in the body. Stop if the PR is closed or

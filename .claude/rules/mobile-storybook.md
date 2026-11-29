@@ -9,7 +9,7 @@ paths:
 
 ## Stories are props-only
 
-- Screen body stories live next to components (e.g. `AvailabilityHomeContent.stories.tsx`).
+- Screen body stories live next to components (e.g. `NotesContent.stories.tsx`).
 - Shared fixtures: [`src/testing/fixtures/`](../../apps/mobile/src/testing/fixtures/).
 - **Do not** wire React Query, auth, stores, or `@app/api/react` in stories.
 

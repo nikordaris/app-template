@@ -9,24 +9,24 @@ paths:
 
 ## Role
 
-Typed **AppSync over `fetch`** client, generated GraphQL operations, React Query hooks, and view mappers. Mobile imports **`@app/api`**—never raw `packages/backend/amplify` sources.
+Typed **AppSync over `fetch`** client, generated GraphQL operations, and React Query hooks. Mobile imports **`@app/api`**—never raw `packages/backend/amplify` sources.
 
 ## Generated code
 
 - Output directory: `src/generated/` (see `src/generated/README.md`).
-- Regenerate from repo root: `yarn codegen:amplify` (runs `ampx generate graphql-client-code` in `@app/backend`; requires AWS).
-- Commit generated artifacts when stable; CI should fail on unexpected drift.
+- Regenerate from repo root: `yarn codegen`. `packages/backend/scripts/codegen.ts` synthesizes the AppSync schema locally and runs the generators `ampx` uses; no AWS needed.
+- Commit generated artifacts with the schema change; CI's lint job fails on drift.
 
 ## React Query hooks and keys
 
 - Live in **`packages/api/src/react/<domain>/`** (`keys.ts`, `use*Query`, `use*Mutation`).
-- Import from subpaths, e.g. `@app/api/react/availability`, `@app/api/react/contacts/keys`.
+- Import from subpaths, e.g. `@app/api/react/notes`. Add a subpath export in `package.json` for each new domain.
 - **Do not** duplicate hooks in `apps/mobile`—wire consumers in mobile `app/` routes or `src/services/` stores.
 
 ## View layer
 
-- Map GraphQL shapes to domain-branded types: `appViewTypes.ts`, `appViewMappers.ts`.
-- Mobile may add thin mappers in `services/` (e.g. `mapServerSignal.ts`) on top of API views.
+- Shared mappers from GraphQL shapes to domain-branded view types belong here when more than one consumer needs them.
+- Mobile may add thin mappers in `services/` (e.g. `services/notes/notes.ts`).
 
 ## AppSync auth
 
@@ -34,7 +34,7 @@ Typed **AppSync over `fetch`** client, generated GraphQL operations, React Query
 
 ## Conventions
 
-1. Change schema in `packages/backend/amplify/data/`, then `yarn codegen:amplify`, then update `src/react/` if needed, then mobile.
+1. Change schema in `packages/backend/amplify/data/`, then `yarn codegen`, then update `src/react/` if needed, then mobile.
 2. Keep presentational `components/` free of `@app/api/react`—pass data via props or `services/` hooks from routes.
 
 ## Consumers

@@ -1,6 +1,6 @@
 export class NotImplementedError extends Error {
   constructor(feature: string) {
-    super(`${feature} is not implemented yet. Phase 01 wires the real Cognito flow.`);
+    super(`${feature} is not implemented yet. Wire the Cognito flow in @app/auth.`);
     this.name = 'NotImplementedError';
   }
 }

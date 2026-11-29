@@ -16,9 +16,9 @@ paths:
 
 **Public redirect:** [`(public)/_layout.tsx`](../../apps/mobile/app/(public)/_layout.tsx) sends authenticated users into the app.
 
-Use path hrefs like `/sign-in` and `/events` (omit group segment names).
+Use path hrefs like `/sign-in` and `/home` (omit group segment names).
 
-## Tab route checklist (signal-screen pattern)
+## Tab route checklist (route → store → screen)
 
 1. **Route** — parse params; `useRouter()` when the provider or nav hook needs it; mount `*Provider`; render `*Screen` only.
 2. **Store** (`services/`) — data, metadata, mutation **`onX`** callbacks. Post-mutation navigation may stay in the store when orchestrating a success path (e.g. create → replace).

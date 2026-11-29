@@ -7,7 +7,7 @@
  * outDir is resolved against the current working directory and defaults to
  * `site` at the repo root. Amplify builds pass `dist` from `storybook/`.
  */
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,6 +16,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const siteDir = process.argv[2] ? resolve(process.cwd(), process.argv[2]) : join(root, 'site');
 const uiStatic = join(root, 'packages/ui/storybook-static');
 const mobileStatic = join(root, 'apps/mobile/storybook-static');
+const appName =
+  readFileSync(join(root, 'scripts/repo-config.sh'), 'utf8').match(
+    /^APP_DISPLAY_NAME="?([^"\n]*)"?$/m,
+  )?.[1] || 'App';
 
 if (!existsSync(uiStatic)) {
   console.error('Missing packages/ui/storybook-static — run build-storybook first.');
@@ -39,7 +43,7 @@ writeFileSync(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Forming UI</title>
+  <title>${appName} UI</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
     h1 { font-size: 1.5rem; }
@@ -48,7 +52,7 @@ writeFileSync(
   </style>
 </head>
 <body>
-  <h1>Forming UI preview</h1>
+  <h1>${appName} UI preview</h1>
   <ul>
     <li><a href="ui/">Design system (@app/ui)</a></li>
     <li><a href="mobile/">Mobile screen bodies (@app/mobile)</a></li>

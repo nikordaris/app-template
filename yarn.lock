@@ -15965,25 +15965,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"forming-app@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "forming-app@workspace:."
-  dependencies:
-    "@app/config": "workspace:*"
-    esbuild: "npm:^0.28.2"
-    eslint: "npm:^9.13.0"
-    husky: "npm:^9.1.6"
-    lint-staged: "npm:^17.6.0"
-    pixelmatch: "npm:^7.2.0"
-    playwright: "npm:^1.63.0"
-    pngjs: "npm:^7.0.0"
-    prettier: "npm:^3.9.9"
-    qrcode-terminal: "npm:^0.12.0"
-    turbo: "npm:^2.11.6"
-    typescript: "npm:^5.6.3"
-  languageName: unknown
-  linkType: soft
-
 "fraction.js@npm:^5.3.4":
   version: 5.3.4
   resolution: "fraction.js@npm:5.3.4"
@@ -19164,6 +19145,25 @@ __metadata:
   checksum: 10c0/2cf48a2087175c60c8dcdbc619908b49c07f7adcfc37d29236b0c5c612d6204f789104c98cc44d38acab7b3c96f4a3ec2cfdc4934d0738d876dbefa2a12c69f4
   languageName: node
   linkType: hard
+
+"my-app@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "my-app@workspace:."
+  dependencies:
+    "@app/config": "workspace:*"
+    esbuild: "npm:^0.28.2"
+    eslint: "npm:^9.13.0"
+    husky: "npm:^9.1.6"
+    lint-staged: "npm:^17.6.0"
+    pixelmatch: "npm:^7.2.0"
+    playwright: "npm:^1.63.0"
+    pngjs: "npm:^7.0.0"
+    prettier: "npm:^3.9.9"
+    qrcode-terminal: "npm:^0.12.0"
+    turbo: "npm:^2.11.6"
+    typescript: "npm:^5.6.3"
+  languageName: unknown
+  linkType: soft
 
 "mysql2@npm:~3.9.7":
   version: 3.9.9
