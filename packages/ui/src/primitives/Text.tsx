@@ -14,19 +14,20 @@ export interface TextProps {
   numberOfLines?: number;
 }
 
+/** Type ramp aligned with Figma Make Mobile UI Kit */
 const variantMap: Record<TextVariant, string> = {
-  display: 'text-3xl leading-tight',
-  title: 'text-xl leading-snug',
-  body: 'text-base leading-normal',
-  label: 'text-sm leading-snug',
-  caption: 'text-xs leading-snug',
+  display: 'text-2xl',
+  title: 'text-xl',
+  body: 'text-base',
+  label: 'text-sm',
+  caption: 'text-xs',
 };
 
 const toneMap: Record<TextTone, string> = {
-  default: 'text-text',
-  muted: 'text-muted',
+  default: 'text-foreground',
+  muted: 'text-muted-foreground',
   primary: 'text-primary',
-  danger: 'text-danger',
+  danger: 'text-destructive',
 };
 
 const weightMap: Record<NonNullable<TextProps['weight']>, string> = {

@@ -1,0 +1,8 @@
+# Custom HTTP headers for the `storybook` branch, copied to its root as customHttp.yml at publish
+# time (see the storybook-preview job in .github/workflows/ci.yml). Previews are publicly
+# readable so PR comments can embed their screenshots; keep them out of search engines.
+customHeaders:
+  - pattern: '**'
+    headers:
+      - key: 'X-Robots-Tag'
+        value: 'noindex, nofollow'

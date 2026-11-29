@@ -1,0 +1,35 @@
+name: Chore
+description: Maintenance, refactoring, tooling, or CI work with no user-visible change.
+labels: ['type/chore']
+projects: ['nikordaris/2']
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options: [mobile, backend, api, auth, ui, domain, ci, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Packages/files likely involved
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope

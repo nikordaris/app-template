@@ -1,14 +1,9 @@
 {
   "extends": "@app/config/tsconfig/base.json",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    "jsx": "react-jsx"
   },
   "include": ["src/**/*"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "src/generated/**/*",
-    "src/**/__tests__/**",
-    "src/**/*.test.ts"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

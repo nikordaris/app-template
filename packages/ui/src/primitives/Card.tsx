@@ -15,7 +15,7 @@ const densityMap: Record<NonNullable<CardProps['density']>, string> = {
 };
 
 export const Card: React.FC<CardProps> = ({ children, density = 'normal', className, testID }) => {
-  const cls = ['bg-surface border border-border rounded-lg', densityMap[density], className ?? '']
+  const cls = ['bg-card border border-border rounded-md', densityMap[density], className ?? '']
     .filter(Boolean)
     .join(' ');
   return (

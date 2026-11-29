@@ -1,0 +1,25 @@
+---
+description: Storybook for mobile screen bodies—props-only, fixtures, no API
+globs: apps/mobile/src/components/**
+alwaysApply: false
+---
+
+# Mobile Storybook (`src/components`)
+
+## Stories are props-only
+
+- Screen body stories live next to components (e.g. `AvailabilityHomeContent.stories.tsx`).
+- Shared fixtures: [`src/testing/fixtures/`](../../apps/mobile/src/testing/fixtures/).
+- **Do not** wire React Query, auth, stores, or `@app/api/react` in stories.
+
+Routes in **`app/`** own data wiring; stories exercise presentational components in isolation.
+
+## Commands
+
+- Mobile screen bodies: `yarn workspace @app/mobile storybook` (port **6007**).
+- Design system primitives: `yarn workspace @app/ui storybook` (port **6006**).
+- CI: `yarn turbo run build-storybook`.
+
+## UI primitives
+
+Use **`@app/ui`** for primitives; see [`ui-design-system.mdc`](ui-design-system.mdc).

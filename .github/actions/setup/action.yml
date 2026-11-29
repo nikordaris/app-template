@@ -1,0 +1,61 @@
+name: Setup
+description: Node, Yarn, and installed dependencies restored from cache; installs only when dependencies changed.
+inputs:
+  turbo-task:
+    description: Turbo task this job runs; restores and saves that task's turbo cache. Omit for jobs that don't use turbo.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+    - run: corepack enable
+      shell: bash
+    # The installed tree, keyed on everything that determines it. A hit skips `yarn install`
+    # entirely; parallel jobs that miss at the same time each install, and the first save wins.
+    # Restore and save are separate steps because `actions/cache`'s post step spends ~20s per
+    # job even on a hit.
+    - name: Restore node_modules
+      id: node-modules
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+          .yarn/install-state.gz
+        key: node-modules-${{ runner.os }}-node22-${{ hashFiles('yarn.lock', '.yarnrc.yml', '**/package.json') }}
+    - name: Cache yarn downloads
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      uses: actions/cache@v6
+      with:
+        path: .yarn/cache
+        key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+        restore-keys: |
+          yarn-${{ runner.os }}-
+    - name: Install
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      run: yarn install --immutable
+      shell: bash
+    - name: Save node_modules
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+          .yarn/install-state.gz
+        key: ${{ steps.node-modules.outputs.cache-primary-key }}
+    # Turbo replays tasks whose inputs (including workspace dependencies, via `transit` in
+    # turbo.json) match a previous run. One cache per task keeps each job's restore small.
+    - name: Cache turbo
+      if: inputs.turbo-task != ''
+      uses: actions/cache@v6
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ inputs.turbo-task }}-${{ github.sha }}
+        restore-keys: |
+          turbo-${{ runner.os }}-${{ inputs.turbo-task }}-

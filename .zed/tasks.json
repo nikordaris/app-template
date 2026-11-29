@@ -1,0 +1,15 @@
+// Zed tasks for the forming-app monorepo.
+// https://zed.dev/docs/tasks
+[
+  {
+    "label": "setup new worktree",
+    "command": "bash",
+    "args": [
+      "$ZED_MAIN_GIT_WORKTREE/scripts/setup-worktree.sh",
+      "$ZED_MAIN_GIT_WORKTREE",
+      "$ZED_WORKTREE_ROOT"
+    ],
+    "hooks": ["create_worktree"],
+    "reveal": "always"
+  }
+]

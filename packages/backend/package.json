@@ -8,24 +8,36 @@
     "sandbox": "ampx sandbox",
     "sandbox:once": "ampx sandbox --once",
     "sandbox:delete": "ampx sandbox delete",
+    "deploy:pipeline": "ampx pipeline-deploy --branch \"$AWS_BRANCH\" --app-id \"$AWS_APP_ID\"",
     "generate:outputs": "ampx generate outputs --out-dir ../../apps/mobile",
-    "generate:graphql": "ampx generate graphql-client-code --format typescript --out ../api/src/generated",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "generate:outputs:remote": "ampx generate outputs --branch \"$AWS_BRANCH\" --app-id \"$AWS_APP_ID\" --out-dir ../../apps/mobile",
+    "generate:graphql": "tsx ./scripts/codegen.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p scripts/tsconfig.json --noEmit",
     "lint": "eslint .",
-    "test": "echo 'no backend tests yet' && exit 0",
-    "build": "echo 'amplify build is driven by ampx pipeline-deploy in CI later' && exit 0"
+    "lint:appsync": "eslint -c eslint.appsync.config.cjs \"amplify/data/**/resolvers/appsync/**/*.js\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "echo 'backend deploys run ampx pipeline-deploy (amplify.yml) or ampx sandbox' && exit 0"
   },
   "dependencies": {
-    "@aws-amplify/backend": "^1.6.0",
-    "@aws-amplify/backend-cli": "^1.4.0",
-    "@aws-sdk/types": "^3.654.0",
-    "aws-cdk-lib": "^2.165.0",
-    "constructs": "^10.4.2"
+    "@app/domain": "workspace:*",
+    "@aws-amplify/backend": "^1.25.1",
+    "@aws-amplify/backend-cli": "^1.10.0",
+    "@aws-appsync/utils": "2.1.1",
+    "@aws-sdk/types": "^3.974.6",
+    "aws-cdk-lib": "^2.272.0",
+    "constructs": "^10.8.1"
   },
   "devDependencies": {
     "@app/config": "workspace:*",
-    "@types/node": "^20.16.13",
+    "@aws-amplify/data-construct": "^1.17.8",
+    "@aws-amplify/graphql-generator": "^0.5.4",
+    "@aws-appsync/eslint-plugin": "^2.0.2",
+    "@types/node": "^26.6.4",
     "eslint": "^9.13.0",
-    "typescript": "^5.6.3"
+    "graphql": "^15.8.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.3",
+    "vitest": "^5.0.3"
   }
 }

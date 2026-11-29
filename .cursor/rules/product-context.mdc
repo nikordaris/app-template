@@ -1,0 +1,25 @@
+---
+description: Short product constraints for feature work—links to full docs
+alwaysApply: false
+---
+
+# Product context (Forming)
+
+Use when implementing features that touch coordination, privacy, or social dynamics. Full detail: [`docs/product-model.md`](../../docs/product-model.md).
+
+## Constraints agents often miss
+
+- **Availability-first** — events emerge from overlap and intent; not static invites or managed groups.
+- **Connection-safe formation** — include users in events only when at least one first-degree connection is also in the set; still allow meeting extended connections via anchors.
+- **Private fit signals** — asymmetric, never shown to the connection; not public relationship labels.
+- **No judgment on bail** — users can leave without required explanations.
+- **People fit vs activity fit** — weight people fit higher when availability intent is social; activity is often the excuse to see certain people.
+- **Subsets over full attendance** — viable smaller groups beat waiting for everyone.
+
+## Lifecycle language
+
+Formation pool → event option → forming → locked → completed / expired / canceled. See [`docs/product-model.md`](../../docs/product-model.md).
+
+## As-built vs future
+
+[`docs/architecture.md`](../../docs/architecture.md) maps PRD concepts to current AppSync models and Lambdas; deferred pipeline/workers are documented there—do not assume they exist in code yet.

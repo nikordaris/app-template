@@ -1,17 +1,20 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 
+import { note } from './models/note/index.js';
+
 /**
- * Minimal owner-scoped model so Amplify data schema is non-empty (Gen 2
- * rejects an empty schema). Replace with your real models when you add a
- * product schema. The mobile app should talk to AppSync via `@app/api`, not
- * by importing this file.
+ * AppSync schema: spread one module per model (the model plus its colocated custom operations)
+ * from `./models/<model>/index.ts`. Custom operations are AppSync JS pipeline resolvers under
+ * `./models/<model>/resolvers/appsync/`, not GraphQL → Lambda. CDK extensions: `amplify/cdk/`.
+ *
+ * `schema` is exported for `scripts/codegen.ts`, which generates `packages/api/src/generated/`
+ * from it offline (`yarn codegen`).
+ *
+ * Note: Amplify-generated `list*` connections type `items` as arrays that may include null
+ * elements at the GraphQL layer (transformer default), not `[Model!]`. See packages/backend/README.md.
  */
-const schema = a.schema({
-  TemplateSchemaMarker: a
-    .model({
-      label: a.string().required(),
-    })
-    .authorization((allow) => [allow.owner()]),
+export const schema = a.schema({
+  ...note,
 });
 
 export type Schema = ClientSchema<typeof schema>;

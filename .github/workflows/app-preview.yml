@@ -1,0 +1,201 @@
+name: App preview
+
+# Publishes each PR's app as an EAS Update on branch `pr-<N>` and posts a sticky QR comment that
+# opens it in Expo Go. The app only needs its backend's URL, region, and Cognito ids, which never
+# change for a backend, so this doesn't wait for each Amplify build
+# (scripts/app-preview-resolve.sh decides what each run does):
+#   - pull_request: every push publishes right away. Most PRs use main's backend config, from
+#     main's site. A `preview/*` PR uses its own backend's config from its preview site, once its
+#     first Amplify build has created it.
+#   - check_run (Amplify's "AWS Amplify Console Web Preview"): for `preview/*` PRs only. Publishes
+#     when the PR's backend has just been deployed (first build, or the backend is now current),
+#     or reports a failed build.
+# Amplify posts no check for a build that was queued behind another build of the same PR, which
+# is why pushes don't rely on it. check_run workflows run from the default branch's copy of this
+# file, and aren't listed in the PR's checks, so both paths report an "Expo preview" commit
+# status.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  check_run:
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+env:
+  # Amplify app `forming-app`. PR previews are its branches `pr-<N>`.
+  AMPLIFY_APP_ID: dln66vifv9j21
+
+jobs:
+  publish:
+    # Dependabot and fork PRs get no secrets, so no preview.
+    if: >-
+      (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]' &&
+        !startsWith(github.event.pull_request.head.ref, 'dependabot/')) ||
+      (github.event_name == 'check_run' &&
+        github.event.check_run.app.slug == 'aws-amplify-us-east-1' &&
+        github.event.check_run.name == 'AWS Amplify Console Web Preview' &&
+        !startsWith(github.event.check_run.check_suite.head_branch, 'dependabot/'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: >-
+        app-preview-${{ github.event_name }}-${{ github.event.pull_request.number ||
+        github.event.check_run.check_suite.head_branch }}
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVENT: ${{ github.event_name }}
+      EVENT_SHA: ${{ github.event.pull_request.head.sha || github.event.check_run.head_sha }}
+      BRANCH: ${{ github.event.pull_request.head.ref || github.event.check_run.check_suite.head_branch }}
+      URL: ${{ github.event.check_run.details_url }}
+      CONCLUSION: ${{ github.event.check_run.conclusion }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # The event's copy of the scripts: the PR's for pull_request, main's for check_run. Publishing
+      # checks out the commit to publish over it.
+      - uses: actions/checkout@v7
+
+      - name: Decide what to publish
+        id: r
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          SHA="$EVENT_SHA" bash scripts/app-preview-resolve.sh
+          sed -n -e 's/^number=/PR=/p' -e 's/^sha=/SHA=/p' -e 's/^config_url=/CONFIG_URL=/p' \
+            -e 's/^note=/NOTE=/p' "$GITHUB_OUTPUT" >>"$GITHUB_ENV"
+          # Phone link target on main's site; forwards to Expo Go (scripts/amplify-preview.sh).
+          echo "OPEN_PAGE=https://main.$AMPLIFY_APP_ID.amplifyapp.com/expo-go.html" >>"$GITHUB_ENV"
+
+      - name: Report a skipped, superseded, or waiting preview
+        if: steps.r.outputs.status_state != ''
+        env:
+          STATE: ${{ steps.r.outputs.status_state }}
+          DESCRIPTION: ${{ steps.r.outputs.status_description }}
+        run: |
+          echo "::notice::${SHA::7}: $DESCRIPTION"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$STATE" \
+            -f context='Expo preview' -f description="$DESCRIPTION" >/dev/null
+
+      - name: Mark the preview pending
+        if: steps.r.outputs.action == 'publish'
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=pending -f context='Expo preview' \
+            -f target_url="$RUN_URL" -f description='Publishing the EAS Update' >/dev/null
+
+      - name: Report a failed Amplify build
+        if: steps.r.outputs.action == 'report-failure'
+        run: |
+          printf '%s\n' '<!-- app-preview -->' '### Expo preview' '' \
+            "The Amplify preview build for ${SHA::7} ended with \`$CONCLUSION\`, so this PR's backend didn't deploy and no app preview was published. [Build details]($URL)" \
+            >comment.md
+          bash scripts/sticky-comment.sh "$PR" app-preview comment.md
+
+      - uses: actions/checkout@v7
+        if: steps.r.outputs.action == 'publish'
+        with:
+          ref: ${{ steps.r.outputs.sha }}
+          # Full history, so turbo can compare the PR with main.
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        if: steps.r.outputs.action == 'publish'
+
+      # Same idea as storybook-preview's scope check: turbo's package graph says whether the
+      # PR affects the mobile app (a changed package, or anything it depends on). A `preview/*`
+      # PR always gets one: it has its own backend, which the mobile app doesn't depend on in
+      # the package graph, and the app preview is how that backend gets QA'd on a phone.
+      - name: Check for app changes
+        id: scope
+        if: steps.r.outputs.action == 'publish'
+        run: |
+          if [[ "$BRANCH" == preview/* ]]; then
+            app=true
+          elif git diff --name-only origin/main...HEAD |
+            grep -qE '^(yarn\.lock|\.github/workflows/app-preview\.yml|scripts/(amplify-preview|app-preview-resolve)\.sh)$'; then
+            app=true
+          elif yarn turbo run typecheck --filter="...[origin/main]" --dry=json |
+            jq -e '[.tasks[].taskId] | any(startswith("@app/mobile#"))' >/dev/null; then
+            app=true
+          else
+            app=false
+          fi
+          echo "App affected: $app"
+          echo "app=$app" >>"$GITHUB_OUTPUT"
+
+      - name: Download the backend config
+        if: steps.scope.outputs.app == 'true'
+        run: curl -fsSL "$CONFIG_URL/amplify_outputs.json" -o apps/mobile/amplify_outputs.json
+
+      - uses: expo/expo-github-action@v9
+        if: steps.scope.outputs.app == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # The action can't find the PR from a check_run event, so it doesn't comment; we post its
+      # summary as the sticky comment below.
+      # The PR's number and branch become the app's name, so Expo Go's project list can tell
+      # previews apart (app.config.js reads APP_NAME).
+      - name: Name the preview
+        if: steps.scope.outputs.app == 'true'
+        run: |
+          label="$(printf '%s' "${BRANCH#preview/}" | sed -E "s/^issue-$PR-//" | cut -c1-24)"
+          echo "APP_NAME=Forming #$PR · $label" >>"$GITHUB_ENV"
+
+      - uses: expo/expo-github-action/preview@v9
+        id: preview
+        if: steps.scope.outputs.app == 'true'
+        with:
+          working-directory: apps/mobile
+          qr-target: expo-go
+          comment: false
+          command: >-
+            eas update --branch pr-${{ steps.r.outputs.number }} --message "${{ steps.r.outputs.sha }}"
+            --platform ios --environment preview --non-interactive
+
+      - name: Comment on PR
+        if: steps.scope.outputs.app == 'true'
+        env:
+          SUMMARY: ${{ steps.preview.outputs.comment }}
+          GROUP: ${{ steps.preview.outputs.groupId }}
+        run: |
+          # GitHub won't link to exp:// URLs, so on a phone the link (and the QR code) go through
+          # main's expo-go.html, which forwards to Expo Go.
+          open="$OPEN_PAGE?group=$GROUP"
+          {
+            printf '%s\n' '<!-- app-preview -->' '### Expo preview' ''
+            printf '**On your phone: [open %s in Expo Go](%s).** On another screen, scan the QR code with the iPhone camera. It runs against [this backend](%s/amplify_outputs.json).\n\n' "${SHA::7}" "$open" "$CONFIG_URL"
+            if [ -n "$NOTE" ]; then printf '> %s\n\n' "$NOTE"; fi
+            printf '%s\n' "$SUMMARY" | sed -E "s#<a href=\"https://qr\.expo\.dev/[^\"]*\">#<a href=\"$open\">#"
+          } >comment.md
+          bash scripts/sticky-comment.sh "$PR" app-preview comment.md
+
+      - name: Report the preview status
+        if: >-
+          always() &&
+          (steps.r.outputs.action == 'publish' || steps.r.outputs.action == 'report-failure')
+        env:
+          JOB_STATUS: ${{ job.status }}
+          ACTION: ${{ steps.r.outputs.action }}
+          APP: ${{ steps.scope.outputs.app }}
+          GROUP: ${{ steps.preview.outputs.groupId }}
+        run: |
+          target="$RUN_URL"
+          if [ "$JOB_STATUS" != success ]; then
+            state=failure description='Publishing the preview failed; see the run'
+          elif [ "$ACTION" = report-failure ]; then
+            state=failure description='The Amplify preview build failed'
+            target="$URL"
+          elif [ "$APP" != true ]; then
+            state=success description='No app changes, so no preview'
+          else
+            state=success description='Ready: tap Details on a phone to open it in Expo Go'
+            target="$OPEN_PAGE?group=$GROUP"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$state" -f context='Expo preview' \
+            -f target_url="$target" -f description="$description" >/dev/null

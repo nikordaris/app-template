@@ -1,0 +1,42 @@
+version: 1
+applications:
+  - appRoot: .
+    backend:
+      phases:
+        build:
+          commands:
+            - nvm use 22 || nvm install 22
+            - node --version
+            - corepack enable
+            # Project-local download cache (.yarn/cache), which Amplify caches below.
+            - export YARN_ENABLE_GLOBAL_CACHE=false
+            # Older cache archives included node_modules; never build on a restored copy.
+            - rm -rf node_modules apps/*/node_modules packages/*/node_modules
+            - yarn install --immutable
+            # Branch builds and `preview/*` PRs deploy; other PRs share main's backend.
+            - bash scripts/amplify-preview.sh backend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 22 || nvm install 22
+            - node --version
+            - corepack enable
+            # Project-local download cache (.yarn/cache), which Amplify caches below.
+            - export YARN_ENABLE_GLOBAL_CACHE=false
+            - yarn install --immutable
+            - bash scripts/amplify-preview.sh outputs
+        build:
+          commands:
+            # Branch builds export the web app; PR builds publish amplify_outputs.json and
+            # preview.json for .github/workflows/app-preview.yml.
+            - bash scripts/amplify-preview.sh artifact
+      artifacts:
+        baseDirectory: apps/mobile/dist
+        files:
+          - '**/*'
+      # Only Yarn's download cache: a cached node_modules restored stale copies of workspace
+      # packages (e.g. an old @app/api without newer `exports`) in place of Yarn's links.
+      cache:
+        paths:
+          - .yarn/cache/**/*

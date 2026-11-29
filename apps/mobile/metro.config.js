@@ -7,7 +7,8 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
 
-config.watchFolders = [workspaceRoot];
+// Keep Expo's default watchFolders (workspace packages + root node_modules).
+// Overriding with only the repo root drops required entries and breaks expo-doctor.
 
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),

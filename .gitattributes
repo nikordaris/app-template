@@ -1,2 +1,2 @@
-# Normalize text to LF so GitHub Actions (Linux) matches macOS and Prettier (LF).
+# Match Prettier `endOfLine: 'lf'` so CI (Linux) and local editors agree.
 * text=auto eol=lf

@@ -1,78 +1,60 @@
-import type {
-  EventOptionId,
-  ParticipationState,
-  SampleEventState,
-  SampleIntent,
-  SampleSignalState,
-  SignalId,
-  UserId,
-} from '@app/domain';
-import { NotImplementedError } from './errors';
+import { appsyncGraphqlRequest } from './appsyncFetch';
+import { graphQLOperationName, logAppApiError } from './logAppApiError';
+export { parseAwsJson } from './parseAwsJson';
 
 export interface AppApiClientConfig {
   endpoint: string;
   region: string;
-  getAccessToken: () => Promise<string | null>;
+  /**
+   * Cognito ID token for AppSync. Identity claims (`email`, names) are in the ID token;
+   * the access token does not include them unless the pool uses pre-token V2 customization.
+   */
+  getAuthToken: () => Promise<string | null>;
+  refreshAuthToken?: () => Promise<string | null>;
   fetch?: typeof globalThis.fetch;
-}
-
-export interface CreateAvailabilitySignalInput {
-  startsAt: string;
-  endsAt: string;
-  intent: SampleIntent;
-}
-
-export interface AvailabilitySignalView {
-  id: SignalId;
-  ownerUserId: UserId;
-  startsAt: string;
-  endsAt: string;
-  intent: SampleIntent;
-  state: SampleSignalState;
-}
-
-export interface UserEventOptionView {
-  id: EventOptionId;
-  viewerUserId: UserId;
-  startsAt: string;
-  candidateCount: number;
-  state: SampleEventState;
-  participationState: ParticipationState | null;
+  /** When false, skips `console.error` for failed requests (defaults to on except in tests). */
+  logErrors?: boolean;
+  /** Optional hook after a failed request (runs after default console logging when enabled). */
+  onError?: (
+    error: unknown,
+    context: { operation?: string; variables?: Record<string, unknown> },
+  ) => void;
 }
 
 /**
- * Typed AppSync HTTP client surface. Stub methods throw until you wire
- * generated GraphQL operations in src/generated.
+ * AppSync HTTP client: only `graphql` remains on the surface; use `@app/api/react` hooks per operation.
  */
 export interface AppApiClient {
-  createAvailabilitySignal(input: CreateAvailabilitySignalInput): Promise<AvailabilitySignalView>;
-  listUserEventOptions(): Promise<ReadonlyArray<UserEventOptionView>>;
-  commitToEventOption(eventOptionId: EventOptionId): Promise<void>;
-  cancelParticipation(eventOptionId: EventOptionId): Promise<void>;
-  submitParticipationAction(input: {
-    eventOptionId: EventOptionId;
-    actionType: string;
-    payload?: Record<string, unknown>;
-  }): Promise<void>;
+  graphql<TData>(query: string, variables?: Record<string, unknown>): Promise<TData>;
 }
 
 export const createAppApiClient = (config: AppApiClientConfig): AppApiClient => {
-  void config;
+  void config.region;
+  const fetchImpl = config.fetch ?? globalThis.fetch;
+  const logErrors = config.logErrors !== false;
+
+  const request = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
+    const operation = graphQLOperationName(query);
+    const context = { operation, variables };
+    try {
+      return await appsyncGraphqlRequest<T>(
+        config.endpoint,
+        config.getAuthToken,
+        fetchImpl,
+        query,
+        variables,
+        config.refreshAuthToken,
+      );
+    } catch (error) {
+      if (logErrors) {
+        logAppApiError(error, context);
+      }
+      config.onError?.(error, context);
+      throw error;
+    }
+  };
+
   return {
-    async createAvailabilitySignal() {
-      throw new NotImplementedError('AppApiClient.createAvailabilitySignal');
-    },
-    async listUserEventOptions() {
-      throw new NotImplementedError('AppApiClient.listUserEventOptions');
-    },
-    async commitToEventOption() {
-      throw new NotImplementedError('AppApiClient.commitToEventOption');
-    },
-    async cancelParticipation() {
-      throw new NotImplementedError('AppApiClient.cancelParticipation');
-    },
-    async submitParticipationAction() {
-      throw new NotImplementedError('AppApiClient.submitParticipationAction');
-    },
+    graphql: request,
   };
 };

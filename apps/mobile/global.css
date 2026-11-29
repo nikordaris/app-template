@@ -1,2 +1,2 @@
-/* Relative path: PostCSS/Tailwind in NativeWind resolves this without workspace package name resolution. */
+/* Repo-relative path: avoids package-export resolution in Metro’s CSS/Tailwind pipeline. */
 @import '../../packages/ui/src/tokens/global.css';

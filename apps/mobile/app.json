@@ -6,13 +6,12 @@
     "version": "0.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.myapp.mobile"
+      "bundleIdentifier": "com.example.myapp"
     },
     "android": {
-      "package": "com.myapp.mobile",
+      "package": "com.example.myapp",
       "adaptiveIcon": {
         "backgroundColor": "#0B0D12"
       }
@@ -20,10 +19,13 @@
     "web": {
       "bundler": "metro"
     },
-    "plugins": ["expo-router", "expo-secure-store"],
+    "plugins": ["expo-router", "expo-secure-store", "expo-status-bar"],
     "experiments": {
       "typedRoutes": true,
       "tsconfigPaths": true
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
     }
   }
 }

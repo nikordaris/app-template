@@ -11,133 +11,171 @@ concurrency:
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
-  NODE_VERSION: '20'
 
+# Jobs group checks by kind: lint (format, ESLint, typecheck), tests, the Storybook build (and
+# its published preview). The lint job also regenerates the GraphQL client and fails on drift.
+# `.github/actions/setup` restores installed dependencies and each job's turbo cache, so jobs
+# skip `yarn install` unless dependencies changed, and skip packages whose inputs didn't.
 jobs:
-  install:
-    name: install
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: Enable Corepack
-        run: corepack enable
-      - name: Cache yarn
-        uses: actions/cache@v4
-        with:
-          path: |
-            .yarn/cache
-            ~/.yarn/berry/cache
-          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            yarn-${{ runner.os }}-
-      - name: Install
-        run: yarn install --immutable
-
-  typecheck:
-    name: typecheck
-    runs-on: ubuntu-latest
-    needs: install
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: corepack enable
-      - uses: actions/cache@v4
-        with:
-          path: |
-            .yarn/cache
-            ~/.yarn/berry/cache
-          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - run: yarn install --immutable
-      - run: yarn turbo run typecheck
-
+  # Source-only checks (Prettier, ESLint, tsc) share one job; each still runs if an earlier one
+  # fails, so a single run reports every problem.
   lint:
-    name: lint
     runs-on: ubuntu-latest
-    needs: install
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - id: setup
+        uses: ./.github/actions/setup
         with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: corepack enable
-      - uses: actions/cache@v4
-        with:
-          path: |
-            .yarn/cache
-            ~/.yarn/berry/cache
-          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - run: yarn install --immutable
-      - run: yarn turbo run lint
-
-  format-check:
-    name: format-check
-    runs-on: ubuntu-latest
-    needs: install
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: corepack enable
-      - uses: actions/cache@v4
-        with:
-          path: |
-            .yarn/cache
-            ~/.yarn/berry/cache
-          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - run: yarn install --immutable
-      - run: yarn format:check
-
-  test:
-    name: test
-    runs-on: ubuntu-latest
-    needs: install
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: corepack enable
-      - uses: actions/cache@v4
-        with:
-          path: |
-            .yarn/cache
-            ~/.yarn/berry/cache
-          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - run: yarn install --immutable
-      - run: yarn turbo run test
-
-  codegen-drift:
-    name: codegen-drift
-    runs-on: ubuntu-latest
-    needs: install
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: corepack enable
-      - uses: actions/cache@v4
-        with:
-          path: |
-            .yarn/cache
-            ~/.yarn/berry/cache
-          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - run: yarn install --immutable
-      # Phase 00 stub: there is no deployed Amplify schema yet, so codegen
-      # is a no-op. Phase 01 swaps this for a real `ampx generate
-      # graphql-client-code` against a CI branch backend, then asserts
-      # `git diff --exit-code packages/api/src/generated`.
-      - run: yarn workspace @app/api codegen
-      - name: Assert no drift in generated artifacts
+          turbo-task: lint
+      - name: format
+        run: yarn format:check
+      - name: eslint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: yarn turbo run lint --output-logs=errors-only
+      - name: typecheck
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: yarn turbo run typecheck --output-logs=errors-only
+      # Generated locally from the schema (no AWS); see packages/backend/scripts/codegen.ts.
+      - name: codegen drift
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
-          if ! git diff --quiet -- packages/api/src/generated; then
-            echo "::error::Generated GraphQL artifacts drifted from the schema."
+          yarn workspace @app/api codegen
+          if [ -n "$(git status --porcelain -- packages/api/src/generated)" ]; then
+            echo "::error::packages/api/src/generated is out of date with the schema. Run \`yarn codegen\` and commit the result."
             git diff -- packages/api/src/generated
             exit 1
           fi
+
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          turbo-task: test
+      - run: yarn turbo run test --output-logs=errors-only
+
+  # Builds both Storybooks for the site path they'll be published at (`/pr-<N>/` on a PR, `/` on
+  # main) and hands them to storybook-preview.
+  storybook:
+    runs-on: ubuntu-latest
+    env:
+      STORYBOOK_SITE_BASE: ${{ github.event_name == 'pull_request' && format('/pr-{0}/', github.event.pull_request.number) || '/' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          turbo-task: build-storybook
+      - run: yarn turbo run build-storybook --output-logs=errors-only
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: |
+            packages/ui/storybook-static
+            apps/mobile/storybook-static
+          # Only storybook-preview needs it; the default 90 days would eat the artifact quota.
+          retention-days: 1
+
+  # Publishes to the `storybook` branch (served by Amplify Hosting). On main: the site root plus
+  # the screenshot baseline. On a PR that touches UI: pr-<N>/ plus a sticky comment with
+  # before/after screenshots of changed stories. Dependabot runs get a read-only token, and
+  # fork PRs can't be trusted with a write token, so both are skipped.
+  storybook-preview:
+    needs: storybook
+    if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      STORYBOOK_URL: ${{ vars.STORYBOOK_URL || 'https://storybook.dwfw4eyhwu66o.amplifyapp.com' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history, so turbo can compare the PR with its base branch.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # A story can change without its file changing: stories render app components, which pull
+      # in @app/domain, @app/api, and so on. Turbo's package graph answers "does this PR
+      # affect a Storybook?" (a changed package, or anything depending on one), plus the few
+      # non-package files that shape the preview itself.
+      - name: Check for UI changes
+        id: scope
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          if [ -z "$PR" ]; then
+            ui=true
+          elif git diff --name-only "$BASE"...HEAD |
+            grep -qE '^(scripts/storybook-|\.github/workflows/ci\.yml$|\.github/amplify-storybook)'; then
+            ui=true
+          else
+            affected="$(yarn turbo run build-storybook --filter="...[$BASE]" --dry=json |
+              jq -r '[.tasks[] | select(.command != "<NONEXISTENT>") | .taskId] | join(" ")')"
+            echo "Storybook builds affected: ${affected:-none}"
+            if [ -n "$affected" ]; then ui=true; else ui=false; fi
+          fi
+          echo "ui=$ui" >>"$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.ui == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+      - if: steps.scope.outputs.ui == 'true'
+        run: yarn playwright install --with-deps chromium
+      - if: steps.scope.outputs.ui == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+      - name: Merge site
+        if: steps.scope.outputs.ui == 'true'
+        run: node scripts/storybook-site.mjs site
+
+      - name: Publish main
+        if: steps.scope.outputs.ui == 'true' && github.event_name == 'push'
+        run: |
+          node scripts/storybook-shots.mjs --site site --base / --out site/shots
+          cp .github/amplify-storybook.yml site/amplify.yml
+          cp .github/amplify-storybook-http.yml site/customHttp.yml
+          bash scripts/storybook-publish.sh --root site
+
+      - name: Screenshot, diff, and publish PR
+        if: steps.scope.outputs.ui == 'true' && env.PR != ''
+        run: |
+          short="${SHA::7}"
+          preview="$STORYBOOK_URL/pr-$PR/"
+          mkdir -p baseline
+          if git fetch -q --depth=1 origin storybook &&
+            git archive FETCH_HEAD shots 2>/dev/null | tar -x -C baseline; then
+            node scripts/storybook-shots.mjs --site site --base "/pr-$PR/" --out shots \
+              --baseline baseline/shots --report "site/$short/shots" \
+              --report-url "$STORYBOOK_URL/pr-$PR/$short/shots" --preview-url "$preview" \
+              --comment comment.md
+          else
+            printf '%s\n' '<!-- storybook-preview -->' '### Storybook preview' '' \
+              "[Design system](${preview}ui/) · [Mobile screens](${preview}mobile/)" '' \
+              'No screenshot baseline on `main` yet; merging this creates it.' >comment.md
+          fi
+          rm -f site/robots.txt
+          bash scripts/storybook-publish.sh --pr "$PR" site
+      - if: steps.scope.outputs.ui == 'true' && env.PR != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: storybook-shots
+          path: site/*/shots
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Comment on PR
+        if: env.PR != ''
+        run: |
+          if [ ! -f comment.md ]; then
+            printf '%s\n' '<!-- storybook-preview -->' '### Storybook preview' '' \
+              'This PR changes no package that either Storybook renders, so no preview was built.' >comment.md
+          fi
+          bash scripts/sticky-comment.sh "$PR" storybook-preview comment.md

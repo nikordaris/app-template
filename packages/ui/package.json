@@ -22,23 +22,47 @@
     "build": "tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "test": "echo 'no ui tests yet' && exit 0"
+    "dev": "storybook dev -p 6006 --no-open",
+    "test": "vitest run",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build -o storybook-static"
   },
   "peerDependencies": {
+    "lucide-react-native": ">=1.16.0",
     "nativewind": ">=4.1.20",
-    "react": ">=19.0.0",
-    "react-native": ">=0.81.0",
-    "react-native-safe-area-context": ">=5.0.0"
+    "react": ">=18.3.0",
+    "react-native": ">=0.76.0",
+    "react-native-safe-area-context": ">=4.12.0",
+    "react-native-svg": ">=15.0.0"
   },
   "devDependencies": {
     "@app/config": "workspace:*",
-    "@types/react": "~19.1.10",
+    "@storybook/addon-docs": "10.6.1",
+    "@storybook/react-native-web-vite": "10",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "@types/react-native-web": "^0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "autoprefixer": "^10.6.1",
     "eslint": "^9.13.0",
-    "nativewind": "^4.1.23",
-    "react": "19.1.0",
-    "react-native": "0.81.5",
-    "react-native-safe-area-context": "~5.6.0",
+    "eslint-plugin-storybook": "^10.6.1",
+    "jsdom": "^25.0.1",
+    "lucide-react-native": "^1.50.0",
+    "nativewind": "^4.2.7",
+    "postcss": "^8.5.28",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.0",
+    "react-native-safe-area-context": "~5.10.1",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "^0.21.4",
+    "react-test-renderer": "19.3.0",
+    "storybook": "10",
     "tailwindcss": "^3.4.14",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vite": "^8.3.2",
+    "vitest": "^5.0.3"
   }
 }

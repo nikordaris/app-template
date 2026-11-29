@@ -1,23 +1,33 @@
 # @app/api
 
-Typed **AppSync over `fetch`** client and (optionally) generated GraphQL operations. The app imports `@app/api`, not raw `packages/backend` Amplify files.
+Typed **AppSync over `fetch`** client and (later) generated GraphQL operations. The app imports `@app/api`, never raw `packages/backend` Amplify files.
 
-## Scripts
+## Local development
 
-From `packages/api`:
+Install from the **repo root**. From here:
 
 ```bash
+cd packages/api
+
 yarn typecheck
+yarn build        # Same as typecheck today (strict tsc --noEmit)
 yarn lint
 yarn test
+yarn codegen      # Regenerates src/generated/ from the backend schema (offline; see below)
 ```
 
-**Codegen:** after you deploy an Amplify data schema, run GraphQL client generation from `@app/backend`:
+**Codegen (Amplify schema):** runs offline, with no AWS credentials or deployed backend. From the repo root:
 
 ```bash
-yarn workspace @app/backend generate:graphql
+yarn codegen:amplify
 ```
 
-That writes into `src/generated/` (see `src/generated/README.md`).
+This runs `@app/backend`'s `scripts/codegen.ts`, which synthesizes the AppSync schema from `amplify/data/resource.ts` the way `defineData` does, then runs the same generators as `ampx generate graphql-client-code`, writing into `src/generated/`. CI's lint job runs `yarn workspace @app/api codegen` and fails if `src/generated/` changes.
 
-`@app/mobile` constructs the client in `src/api/client.ts`. After changing this package, reload the Expo app or use `yarn start --clear` in `apps/mobile` if Metro misses updates.
+Artifacts land under `src/generated/`; see `src/generated/README.md`.
+
+## Consumers
+
+`@app/mobile` constructs the client in `src/services/api/AppApiBridge.tsx`. React Query hooks live under `src/react/`. After changing this package, reload the Expo app or use `yarn start --clear` in `apps/mobile` if Metro misses updates.
+
+Agent quick reference: [`AGENTS.md`](AGENTS.md).

@@ -1,0 +1,103 @@
+name: Board status
+
+# Applies `status/<name>` labels to the project board, then removes the label. Agents signal
+# board moves this way because cloud sessions can't reach the board directly: e.g. /work-issue
+# adds `status/in-progress` when it starts and `status/needs-review` when its PR is done or it
+# has a question. `needs-review` moves the card to Needs Review.
+#
+# For `needs-review` it also comments on the issue as github-actions[bot], mentioning the repo
+# owner and linking the PR and any unanswered agent question. Agents post as the owner, and
+# GitHub never notifies you of your own comments, so this is what reaches the phone. The comment
+# is posted first: marking the draft PR ready (only when its Stage is "Ready for review") needs
+# GraphQL, which can fail, and must not suppress the notification.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read # checkout; listing permissions sets every unlisted one to none
+  issues: write # remove the signal label; comment
+  pull-requests: write # mark the draft PR ready; comment on it
+
+concurrency:
+  group: board-status-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: startsWith(github.event.label.name, 'status/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/board-status.sh
+          sparse-checkout-cone-mode: false
+      - name: Set board status
+        env:
+          # A classic PAT with the `project` scope; GITHUB_TOKEN can't write a user-owned board.
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          LABEL: ${{ github.event.label.name }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::PROJECT_TOKEN secret is missing; can't update the board. Leaving the $LABEL label in place."
+            exit 1
+          fi
+          bash scripts/board-status.sh "$NUMBER" "${LABEL#status/}"
+      - name: Remove the signal label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ github.event.label.name }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels/${LABEL//\//%2F}" >/dev/null
+      - name: Notify the owner and mark the PR ready
+        if: github.event.label.name == 'status/needs-review'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Marking a PR ready is a GraphQL mutation that GITHUB_TOKEN can't make here.
+          READY_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          # The open PR that closes this issue, if any.
+          pr="$(gh api "$api/pulls?state=open&per_page=100" --paginate |
+            jq -r --arg n "$NUMBER" \
+              '.[] | select((.body // "") | test("(?i)\\b(close[sd]?|fix(e[sd])?|resolve[sd]?) #" + $n + "\\b")) | .number' |
+            head -n 1)"
+
+          # The latest agent question on the issue or PR, if nothing but agent markers and bots
+          # have been posted since. A reply from the user counts as an answer.
+          comments="$(gh api "$api/issues/$NUMBER/comments" --paginate | jq -s 'add // []')"
+          if [ -n "$pr" ]; then
+            comments="$(jq -s 'add | sort_by(.created_at)' <(echo "$comments") \
+              <(gh api "$api/issues/$pr/comments" --paginate | jq -s 'add // []'))"
+          fi
+          url="$(jq -r '
+            (map(.body | startswith("<!-- agent-question -->")) | rindex(true)) as $q
+            | if $q == null then empty
+              elif (.[$q + 1:] | any(.user.type != "Bot" and (.body | startswith("<!--") | not))) then empty
+              else .[$q].html_url end' <<<"$comments")"
+
+          prlink="${pr:+PR #$pr}"
+          if [ -n "$url" ]; then
+            msg="@$OWNER #$NUMBER needs your input: $url. ${prlink:+Review $prlink too. }Answer there, then run \`/work-issue $NUMBER\` or \`/fix-pr ${pr:-<PR>}\` in any session."
+          else
+            msg="@$OWNER ${prlink:+$prlink for }#$NUMBER is ready for your review."
+          fi
+          gh api "$api/issues/$NUMBER/comments" -f body="<!-- agent-notify -->
+          $msg" >/dev/null
+
+          # Un-draft only when the agent says the work is done, not when it has a question.
+          if [ -n "$pr" ] && [ -z "$url" ]; then
+            read -r draft body < <(gh api "$api/pulls/$pr" --jq '[.draft, ((.body // "") | contains("**Stage:** Ready for review"))] | @tsv')
+            if [ "$draft" = true ] && [ "$body" = true ]; then
+              if ! GH_TOKEN="$READY_TOKEN" gh pr ready "$pr" -R "$GITHUB_REPOSITORY"; then
+                echo "::warning::Couldn't mark PR #$pr ready for review."
+                gh api "$api/issues/$NUMBER/comments" \
+                  -f body="<!-- agent-notify -->
+          @$OWNER PR #$pr is still a draft: the workflow couldn't mark it ready. Mark it ready for review yourself." >/dev/null
+              fi
+            fi
+          fi

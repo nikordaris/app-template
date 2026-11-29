@@ -2,8 +2,11 @@
   "extends": "@app/config/tsconfig/node.json",
   "compilerOptions": {
     "noEmit": true,
+    /** Amplify bundles functions with esbuild, which resolves workspace packages' extensionless imports. */
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "types": ["node"]
   },
-  "include": ["amplify/**/*", "*.ts"],
+  "include": ["amplify/**/*", "src/**/*.ts", "*.ts"],
   "exclude": ["node_modules", "dist", ".amplify", "amplify_outputs.json"]
 }
