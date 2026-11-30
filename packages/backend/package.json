@@ -34,7 +34,7 @@
     "@aws-amplify/graphql-generator": "^0.5.4",
     "@aws-appsync/eslint-plugin": "^2.0.2",
     "@types/node": "^26.6.4",
-    "eslint": "^9.13.0",
+    "eslint": "^10.15.0",
     "graphql": "^15.8.0",
     "tsx": "^4.23.15",
     "typescript": "^5.6.3",
