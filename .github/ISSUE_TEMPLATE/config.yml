@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Product and architecture docs
+    url: https://github.com/nikordaris/app-template/tree/main/docs
+    about: Product brief, architecture, as-built scope, and decisions.

@@ -1,15 +1,16 @@
 /**
- * Branded string ids so unrelated ids are not interchangeable at compile time.
+ * Branded id types let TypeScript distinguish between unrelated string ids
+ * (e.g. a UserId vs a NoteId) without runtime overhead. Add one per entity, with a cast helper;
+ * validate format at the boundary that produces the id.
  */
 
 declare const __brand: unique symbol;
 
-type Branded<T, B extends string> = T & { readonly [__brand]: B };
+export type Branded<T, B extends string> = T & { readonly [__brand]: B };
 
+/** Cognito `sub`. */
 export type UserId = Branded<string, 'UserId'>;
-export type SignalId = Branded<string, 'SignalId'>;
-export type EventOptionId = Branded<string, 'EventOptionId'>;
+export type NoteId = Branded<string, 'NoteId'>;
 
 export const asUserId = (value: string): UserId => value as UserId;
-export const asSignalId = (value: string): SignalId => value as SignalId;
-export const asEventOptionId = (value: string): EventOptionId => value as EventOptionId;
+export const asNoteId = (value: string): NoteId => value as NoteId;

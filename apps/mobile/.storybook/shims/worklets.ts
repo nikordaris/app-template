@@ -1,0 +1,30 @@
+/** No-op stub so Storybook web never initializes the native worklets runtime. */
+const noop = () => {};
+const id = <T>(value: T) => value;
+
+export const runOnJS = <T extends (...args: never[]) => unknown>(fn: T) => fn;
+export const runOnUI = <T extends (...args: never[]) => unknown>(fn: T) => fn;
+export const runOnUIAsync = runOnUI;
+export const runOnUISync = runOnUI;
+export const executeOnUIRuntimeSync = <T>(fn: () => T) => fn();
+export const scheduleOnRN = noop;
+export const scheduleOnUI = noop;
+export const callMicrotasks = noop;
+export const createWorkletRuntime = noop;
+export const runOnRuntime = noop;
+export const makeShareable = id;
+export const makeShareableCloneOnUIRecursive = id;
+export const makeShareableCloneRecursive = id;
+export const isWorkletFunction = () => false;
+export const isShareableRef = () => false;
+export const isSynchronizable = () => false;
+export const isSerializableRef = () => false;
+export const createSerializable = id;
+export const createSynchronizable = id;
+export const getRuntimeKind = () => 0;
+export const RuntimeKind = { UI: 0, RN: 1 };
+export const getStaticFeatureFlag = () => false;
+export const setDynamicFeatureFlag = noop;
+export const serializableMappingCache = new Map();
+export const shareableMappingCache = new Map();
+export const WorkletsModule = {};

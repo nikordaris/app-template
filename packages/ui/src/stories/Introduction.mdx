@@ -1,0 +1,11 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="App UI/Introduction" />
+
+# Design system
+
+Stories run in the browser via **React Native Web** and **NativeWind**, using the same tokens as `apps/mobile` (`@app/ui/tailwind.preset` + `src/tokens/global.css`).
+
+Use **yarn workspace @app/ui storybook** from the monorepo root to start the catalog on port **6006**.
+
+Components are implemented for React Native; web previews may differ slightly from native in edge cases—see [React Native Web compatibility](https://necolas.github.io/react-native-web/docs/react-native-compatibility/).

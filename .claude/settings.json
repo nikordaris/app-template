@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yarn typecheck)",
+      "Bash(yarn lint)",
+      "Bash(yarn test)",
+      "Bash(yarn format:check)",
+      "Bash(yarn build)",
+      "Bash(yarn build-storybook)",
+      "Bash(yarn turbo run *)",
+      "Bash(yarn workspace * typecheck)",
+      "Bash(yarn workspace * lint)",
+      "Bash(yarn workspace * test)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh project view *)",
+      "Bash(gh project list *)",
+      "Bash(gh project item-list *)",
+      "Bash(gh project field-list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)",
+      "Bash(gh run download *)",
+      "Bash(git ls-remote *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git status *)",
+      "Bash(bash scripts/board-status.sh *)",
+      "Bash(bash scripts/repo.sh)",
+      "Bash(bash scripts/board-estimate.sh *)",
+      "Bash(curl -s https://*.amazonaws.com/*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/cloud-session-start.sh",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

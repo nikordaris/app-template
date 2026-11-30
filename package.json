@@ -5,7 +5,7 @@
   "description": "Expo + Yarn workspaces + Turborepo + Amplify Gen 2 monorepo template.",
   "packageManager": "yarn@4.5.3",
   "engines": {
-    "node": ">=20.18.0 <21"
+    "node": ">=20.18.0 <23"
   },
   "workspaces": [
     "apps/*",
@@ -14,21 +14,34 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "dev:ui": "yarn workspace @app/ui dev",
+    "dev:mobile": "yarn workspace @app/mobile dev",
+    "dev:backend": "yarn workspace @app/backend sandbox",
+    "build-storybook": "turbo run build-storybook",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
+    "lint:claude-rules": "node scripts/claude-rules.mjs",
     "test": "turbo run test",
     "codegen": "turbo run codegen",
+    "codegen:amplify": "turbo run codegen:amplify",
+    "esbuild": "node ./node_modules/esbuild/bin/esbuild",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "init-app": "node scripts/init-app.mjs"
   },
   "devDependencies": {
     "@app/config": "workspace:*",
+    "esbuild": "^0.28.2",
     "eslint": "^9.13.0",
     "husky": "^9.1.6",
-    "lint-staged": "^15.2.10",
-    "prettier": "^3.3.3",
-    "turbo": "^2.3.3",
+    "lint-staged": "^17.6.0",
+    "pixelmatch": "^7.2.0",
+    "playwright": "^1.63.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.9.9",
+    "qrcode-terminal": "^0.12.0",
+    "turbo": "^2.11.6",
     "typescript": "^5.6.3"
   },
   "lint-staged": {
@@ -39,5 +52,9 @@
     "*.{json,md,yml,yaml,css}": [
       "prettier --write"
     ]
+  },
+  "resolutions": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

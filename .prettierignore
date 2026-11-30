@@ -7,8 +7,10 @@ ios
 android
 .expo
 .expo-shared
-# Expo may rewrite this file; avoid CI churn vs Prettier.
+
+# Expo maintains this file; it can drift from Prettier (e.g. final newline). CI uses format:check.
 apps/mobile/expo-env.d.ts
+
 **/amplify_outputs.json
 **/.amplify/**
 yarn.lock

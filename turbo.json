@@ -1,10 +1,21 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "agentGuidance": false,
   "globalDependencies": ["tsconfig.base.json", ".env"],
-  "globalEnv": ["NODE_ENV"],
+  "globalEnv": [
+    "NODE_ENV",
+    "EXPO_PUBLIC_APP_API_ENDPOINT",
+    "EXPO_PUBLIC_APP_API_REGION",
+    "EXPO_PUBLIC_APP_COGNITO_USER_POOL_ID",
+    "EXPO_PUBLIC_APP_COGNITO_CLIENT_ID"
+  ],
   "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "build": {
+      "dependsOn": ["transit"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": {
@@ -12,16 +23,31 @@
       "persistent": true
     },
     "typecheck": {
+      "dependsOn": ["transit"],
+      "outputs": []
+    },
+    "//#lint:claude-rules": {
+      "inputs": [".cursor/rules/**", ".claude/rules/**", "scripts/claude-rules.mjs"],
       "outputs": []
     },
     "lint": {
+      "dependsOn": ["transit", "//#lint:claude-rules"],
       "outputs": []
     },
     "test": {
+      "dependsOn": ["transit"],
       "outputs": ["coverage/**"]
     },
     "codegen": {
       "outputs": ["src/generated/**"]
+    },
+    "codegen:amplify": {
+      "outputs": ["src/generated/**"]
+    },
+    "build-storybook": {
+      "dependsOn": ["transit"],
+      "outputs": ["storybook-static/**"],
+      "env": ["STORYBOOK_SITE_BASE"]
     }
   }
 }

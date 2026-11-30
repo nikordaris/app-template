@@ -2,33 +2,134 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Keep a single @layer base block; nested @media inside @layer has been reported to hang Tailwind in NativeWind's Metro pipeline (see nativewind/react-native-css#267). */
+/* Design tokens. Mirror any change in src/tokens/colors.ts (RN APIs that can't read CSS variables). */
 @layer base {
   :root {
-    --ds-color-bg: 250 250 252;
-    --ds-color-surface: 255 255 255;
-    --ds-color-text: 17 24 39;
-    --ds-color-muted: 107 114 128;
-    --ds-color-primary: 79 70 229;
-    --ds-color-primary-contrast: 255 255 255;
-    --ds-color-border: 229 231 235;
-    --ds-color-danger: 220 38 38;
+    --app-font-size-root: 16px;
 
-    --ds-radius-sm: 6px;
-    --ds-radius-md: 10px;
-    --ds-radius-lg: 16px;
+    --app-radius-sm: 6px;
+    --app-radius-md: 8px;
+    --app-radius-lg: 12px;
+    --app-radius-xl: 16px;
+
+    --app-color-background: 250 250 250;
+    --app-color-foreground: 26 26 26;
+    --app-color-card: 255 255 255;
+    --app-color-card-foreground: 26 26 26;
+
+    --app-color-primary: 79 70 229;
+    --app-color-primary-contrast: 255 255 255;
+    --app-color-primary-hover: 67 56 202;
+
+    --app-color-secondary: 243 244 246;
+    --app-color-secondary-foreground: 26 26 26;
+    --app-color-secondary-hover: 229 231 235;
+
+    --app-color-muted-bg: 249 250 251;
+    --app-color-muted-foreground: 107 114 128;
+
+    --app-color-border: 229 231 235;
+    --app-color-input-border: 209 213 219;
+    --app-color-ring: 79 70 229;
+
+    --app-color-accent: 239 246 255;
+    --app-color-accent-foreground: 30 64 175;
+
+    --app-color-destructive: 239 68 68;
+    --app-color-destructive-foreground: 255 255 255;
+
+    --app-color-ghost-hover: 243 244 246;
+
+    --app-color-status-success: 16 185 129;
+    --app-color-status-success-bg: 209 250 229;
+    --app-color-status-warning: 245 158 11;
+    --app-color-status-warning-bg: 254 243 199;
+    --app-color-status-info: 59 130 246;
+    --app-color-status-info-bg: 219 234 254;
+
+    /* Initials avatars — saturated fills that stay visible on bg-card */
+    --app-color-avatar-blue-bg: 186 230 253;
+    --app-color-avatar-blue-fg: 3 105 161;
+    --app-color-avatar-blue-border: 56 189 248;
+    --app-color-avatar-violet-bg: 221 214 254;
+    --app-color-avatar-violet-fg: 109 40 217;
+    --app-color-avatar-violet-border: 167 139 250;
+    --app-color-avatar-emerald-bg: 167 243 208;
+    --app-color-avatar-emerald-fg: 4 120 87;
+    --app-color-avatar-emerald-border: 52 211 153;
+    --app-color-avatar-amber-bg: 253 230 138;
+    --app-color-avatar-amber-fg: 180 83 9;
+    --app-color-avatar-amber-border: 251 191 36;
+    --app-color-avatar-rose-bg: 254 205 211;
+    --app-color-avatar-rose-fg: 190 18 60;
+    --app-color-avatar-rose-border: 251 113 133;
+    --app-color-avatar-indigo-bg: 199 210 254;
+    --app-color-avatar-indigo-fg: 67 56 202;
+    --app-color-avatar-indigo-border: 129 140 248;
+
+    /* Legacy aliases (same values) — keep apps/primitives stable */
+    --app-color-bg: var(--app-color-background);
+    --app-color-surface: var(--app-color-card);
+    --app-color-text: var(--app-color-foreground);
+    --app-color-muted: var(--app-color-muted-foreground);
+    --app-color-danger: var(--app-color-destructive);
   }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ds-color-bg: 11 13 18;
-    --ds-color-surface: 17 20 27;
-    --ds-color-text: 243 244 246;
-    --ds-color-muted: 156 163 175;
-    --ds-color-primary: 129 140 248;
-    --ds-color-primary-contrast: 17 24 39;
-    --ds-color-border: 39 42 51;
-    --ds-color-danger: 248 113 113;
+    --app-color-background: 10 10 10;
+    --app-color-foreground: 250 250 250;
+    --app-color-card: 23 23 23;
+    --app-color-card-foreground: 250 250 250;
+
+    --app-color-primary: 99 102 241;
+    --app-color-primary-contrast: 255 255 255;
+    --app-color-primary-hover: 79 70 229;
+
+    --app-color-secondary: 38 38 38;
+    --app-color-secondary-foreground: 250 250 250;
+    --app-color-secondary-hover: 64 64 64;
+
+    --app-color-muted-bg: 26 26 26;
+    --app-color-muted-foreground: 163 163 163;
+
+    --app-color-border: 64 64 64;
+    --app-color-input-border: 82 82 82;
+    --app-color-ring: 99 102 241;
+
+    --app-color-accent: 30 41 59;
+    --app-color-accent-foreground: 96 165 250;
+
+    --app-color-destructive: 248 113 113;
+    --app-color-destructive-foreground: 255 255 255;
+
+    --app-color-ghost-hover: 38 38 38;
+
+    --app-color-status-success: 34 197 94;
+    --app-color-status-success-bg: 20 83 45;
+    --app-color-status-warning: 251 146 60;
+    --app-color-status-warning-bg: 67 20 7;
+    --app-color-status-info: 96 165 250;
+    --app-color-status-info-bg: 30 58 138;
+
+    --app-color-avatar-blue-bg: 30 58 138;
+    --app-color-avatar-blue-fg: 191 219 254;
+    --app-color-avatar-blue-border: 59 130 246;
+    --app-color-avatar-violet-bg: 76 29 149;
+    --app-color-avatar-violet-fg: 221 214 254;
+    --app-color-avatar-violet-border: 139 92 246;
+    --app-color-avatar-emerald-bg: 6 78 59;
+    --app-color-avatar-emerald-fg: 167 243 208;
+    --app-color-avatar-emerald-border: 16 185 129;
+    --app-color-avatar-amber-bg: 120 53 15;
+    --app-color-avatar-amber-fg: 253 230 138;
+    --app-color-avatar-amber-border: 245 158 11;
+    --app-color-avatar-rose-bg: 136 19 55;
+    --app-color-avatar-rose-fg: 254 205 211;
+    --app-color-avatar-rose-border: 244 63 94;
+    --app-color-avatar-indigo-bg: 49 46 129;
+    --app-color-avatar-indigo-fg: 199 210 254;
+    --app-color-avatar-indigo-border: 99 102 241;
   }
 }

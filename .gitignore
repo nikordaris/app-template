@@ -46,6 +46,9 @@ Thumbs.db
 # expo
 apps/mobile/.expo/
 apps/mobile/.expo-shared/
+apps/mobile/.expo-tunnel.log
+apps/mobile/.expo-tunnel.pid
+apps/mobile/.expo-tunnel.url
 apps/mobile/dist/
 apps/mobile/web-build/
 apps/mobile/ios/
@@ -59,8 +62,14 @@ apps/mobile/android/
 packages/backend/amplify/.amplify/
 packages/backend/amplify/generated/
 
-# generated graphql artifacts: ignored until intentionally committed in Phase 01
-packages/api/src/generated/graphql/*
-packages/api/src/generated/types/*
-!packages/api/src/generated/graphql/.gitkeep
-!packages/api/src/generated/types/.gitkeep
+# GraphQL client artifacts under packages/api/src/generated are committed when
+# present so CI can detect drift (see docs/architecture.md).
+
+*storybook.log
+storybook-static
+site/
+
+# claude code (personal settings and agent worktrees)
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md

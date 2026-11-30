@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ['type/chore']
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The Expo SDK pins React, React Native, and the native modules Expo Go ships with; a
+      # version outside those pins can crash in Expo Go. Upgrade them only with the SDK, via
+      # `npx expo install --fix`. No `update-types` means every update is ignored.
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native*/*'
+      # expo-router bundles its own copy; mismatched versions break the navigation types.
+      - dependency-name: '@react-navigation/*'
+      # Types must match the pinned React / the Node version CI and engines use (22).
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ['type/chore', 'area/ci']
+    groups:
+      actions:
+        patterns: ['*']

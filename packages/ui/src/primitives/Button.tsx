@@ -1,56 +1,64 @@
 import * as React from 'react';
-import { Pressable, Text as RNText } from 'react-native';
+import { Pressable, Text as RNText, View } from 'react-native';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
-  label: string;
+  /** @deprecated Prefer `children` for parity with Figma Make Button. */
+  label?: string;
+  children?: React.ReactNode;
   onPress?: () => void;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
   disabled?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
   className?: string;
   testID?: string;
 }
 
 const variantContainer: Record<ButtonVariant, string> = {
-  primary: 'bg-primary',
-  secondary: 'bg-surface border border-border',
-  ghost: 'bg-transparent',
-  danger: 'bg-danger',
+  primary: 'bg-primary active:bg-primary-hover',
+  secondary: 'bg-secondary active:bg-secondary-hover',
+  ghost: 'bg-transparent active:bg-ghost-hover',
+  danger: 'bg-destructive active:opacity-90',
 };
 
 const variantText: Record<ButtonVariant, string> = {
-  primary: 'text-primary-contrast',
-  secondary: 'text-text',
-  ghost: 'text-primary',
-  danger: 'text-primary-contrast',
+  primary: 'text-primary-foreground',
+  secondary: 'text-secondary-foreground',
+  ghost: 'text-foreground',
+  danger: 'text-destructive-foreground',
 };
 
 const sizeContainer: Record<ButtonSize, string> = {
-  sm: 'px-3 py-2 rounded-sm',
-  md: 'px-4 py-3 rounded-md',
-  lg: 'px-5 py-4 rounded-lg',
+  sm: 'h-9 px-3 rounded-md',
+  md: 'h-11 px-4 rounded-md',
+  lg: 'h-14 px-6 rounded-md',
 };
 
 const sizeText: Record<ButtonSize, string> = {
   sm: 'text-sm',
   md: 'text-base',
-  lg: 'text-lg',
+  lg: 'text-base',
 };
 
 export const Button: React.FC<ButtonProps> = ({
   label,
+  children,
   onPress,
   variant = 'primary',
   size = 'md',
   fullWidth = false,
   disabled = false,
+  leftIcon,
+  rightIcon,
   className,
   testID,
 }) => {
+  const content = children ?? label;
   const containerCls = [
     'items-center justify-center',
     variantContainer[variant],
@@ -61,7 +69,13 @@ export const Button: React.FC<ButtonProps> = ({
   ]
     .filter(Boolean)
     .join(' ');
-  const textCls = [variantText[variant], sizeText[size], 'font-semibold'].filter(Boolean).join(' ');
+  const textCls = [
+    variantText[variant],
+    sizeText[size],
+    variant === 'primary' ? 'font-semibold' : 'font-medium',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <Pressable
       onPress={onPress}
@@ -70,7 +84,11 @@ export const Button: React.FC<ButtonProps> = ({
       className={containerCls}
       testID={testID}
     >
-      <RNText className={textCls}>{label}</RNText>
+      <View className="flex-row items-center justify-center gap-2">
+        {leftIcon}
+        <RNText className={textCls}>{content}</RNText>
+        {rightIcon}
+      </View>
     </Pressable>
   );
 };

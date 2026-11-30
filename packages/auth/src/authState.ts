@@ -1,6 +1,21 @@
 import type { UserId } from '@app/domain';
 
-export type AuthStatus = 'unknown' | 'signed_out' | 'signed_in' | 'refreshing' | 'error';
+/**
+ * Lifecycle of the auth session. The `'error'` state was removed when the
+ * provider was changed to route every error path through `'signed_out'` with
+ * a populated `error` string; consumers should branch on `status` alone and
+ * surface `error` separately when present.
+ */
+export type AuthStatus = 'unknown' | 'signed_out' | 'signed_in' | 'refreshing';
+
+/** Claims derived from the Cognito ID token for app profile bootstrap (not the access token). */
+export type IdTokenIdentity = {
+  email: string;
+  firstName: string;
+  lastName: string;
+  /** Cognito groups (`cognito:groups`), e.g. `DEVTOOLS` for dev-tools users. Empty for most users. */
+  groups: string[];
+};
 
 export interface AuthState {
   status: AuthStatus;
@@ -8,6 +23,11 @@ export interface AuthState {
   accessToken: string | null;
   expiresAt: number | null;
   error: string | null;
+  /**
+   * Populated once ID-token claims are resolved after a signed-in session is established.
+   * Cleared on sign-out. While tokens exist but claims are not ready yet, `status` is `refreshing`.
+   */
+  idTokenIdentity: IdTokenIdentity | null;
 }
 
 export const initialAuthState: AuthState = {
@@ -16,12 +36,14 @@ export const initialAuthState: AuthState = {
   accessToken: null,
   expiresAt: null,
   error: null,
+  idTokenIdentity: null,
 };
 
 export type AuthListener = (state: AuthState) => void;
 
 /**
- * Lightweight in-memory auth state holder for mounting providers against a stable shape.
+ * Lightweight in-memory auth state holder, for tests and for mounting
+ * providers against a stable shape.
  */
 export const createAuthStateStore = (): {
   get(): AuthState;

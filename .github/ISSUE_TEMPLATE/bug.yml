@@ -1,0 +1,62 @@
+name: Bug
+description: Something is broken.
+labels: ['type/bug']
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options: [mobile, backend, api, auth, ui, domain, ci, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include error messages, logs, or screenshots.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where it happens
+      multiple: true
+      options:
+        - Expo Go (iOS)
+        - Expo Go (Android)
+        - Web export
+        - Storybook
+        - CI
+        - Local tooling
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How we'll know it's fixed. Include a regression test where possible.
+      value: |
+        - [ ]
+  - type: textarea
+    id: files
+    attributes:
+      label: Packages/files likely involved
+  - type: textarea
+    id: qa
+    attributes:
+      label: How to QA on device
+      value: |
+        1.

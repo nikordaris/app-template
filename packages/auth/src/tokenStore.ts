@@ -1,6 +1,9 @@
 /**
- * Storage contract for the Cognito client. apps/mobile injects a concrete
- * implementation backed by expo-secure-store. Tests can supply an in-memory
+ * Storage contract for the auth client. apps/mobile injects a
+ * concrete implementation backed by expo-secure-store. Tests can supply an
+ * in-memory implementation.
+ *
+ * The auth package owns the interface; the app owns the platform-specific
  * implementation.
  */
 export interface TokenStorage {

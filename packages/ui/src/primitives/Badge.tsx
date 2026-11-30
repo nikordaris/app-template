@@ -10,18 +10,17 @@ export interface BadgeProps {
   testID?: string;
 }
 
-const toneMap: Record<BadgeTone, { container: string; text: 'default' | 'primary' | 'danger' }> = {
-  neutral: { container: 'bg-surface border border-border', text: 'default' },
-  primary: { container: 'bg-primary', text: 'primary' },
-  danger: { container: 'bg-danger', text: 'danger' },
+const toneMap: Record<BadgeTone, { container: string; textClass: string }> = {
+  neutral: { container: 'bg-card border border-border', textClass: 'text-foreground' },
+  primary: { container: 'bg-primary', textClass: 'text-primary-foreground' },
+  danger: { container: 'bg-destructive', textClass: 'text-destructive-foreground' },
 };
 
 export const Badge: React.FC<BadgeProps> = ({ label, tone = 'neutral', testID }) => {
   const cfg = toneMap[tone];
-  const useContrast = tone !== 'neutral';
   return (
     <View className={`px-2 py-1 rounded-sm self-start ${cfg.container}`} testID={testID}>
-      <Text variant="caption" tone={useContrast ? 'default' : 'default'} weight="semibold">
+      <Text variant="caption" weight="semibold" className={cfg.textClass}>
         {label}
       </Text>
     </View>

@@ -1,0 +1,55 @@
+name: PR cleanup
+
+# Removes a closed PR's previews: its Storybook (pr-<N>/ on the `storybook` branch; see the
+# storybook-preview job in ci.yml) and its EAS Update branch `pr-<N>` (see app-preview.yml).
+# Amplify deletes the PR's own preview environment and backend itself.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  remove-storybook:
+    if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Without STORYBOOK_URL (scripts/repo-config.sh) ci.yml never published a preview.
+      - name: Read repo config
+        id: config
+        run: |
+          . scripts/repo-config.sh
+          if [ -n "$STORYBOOK_URL" ]; then echo "enabled=true" >>"$GITHUB_OUTPUT"; else
+            echo "::notice::STORYBOOK_URL is empty in scripts/repo-config.sh; no Storybook preview to remove."
+            echo "enabled=false" >>"$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.enabled == 'true'
+        run: bash scripts/storybook-publish.sh --remove-pr "${{ github.event.pull_request.number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  remove-app-preview:
+    if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      HAS_EXPO_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}
+    steps:
+      # Without EXPO_TOKEN no previews were published, so there's nothing to remove.
+      - if: env.HAS_EXPO_TOKEN != 'true'
+        run: echo "::notice::No EXPO_TOKEN secret; no EAS branch to remove."
+      - uses: actions/checkout@v7
+        if: env.HAS_EXPO_TOKEN == 'true'
+      # eas reads apps/mobile's app config, which resolves Expo config plugins.
+      - uses: ./.github/actions/setup
+        if: env.HAS_EXPO_TOKEN == 'true'
+      - uses: expo/expo-github-action@v9
+        if: env.HAS_EXPO_TOKEN == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      # A PR that never touched the app has no EAS branch; that's fine.
+      - if: env.HAS_EXPO_TOKEN == 'true'
+        working-directory: apps/mobile
+        run: eas branch:delete "pr-${{ github.event.pull_request.number }}" --non-interactive || true
