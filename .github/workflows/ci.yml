@@ -29,6 +29,14 @@ jobs:
           turbo-task: lint
       - name: format
         run: yarn format:check
+      # nodenv, fnm, and mise read .node-version; nvm reads .nvmrc. Both must name the same Node.
+      - name: node version files
+        if: ${{ !cancelled() }}
+        run: |
+          if ! diff -q .node-version .nvmrc >/dev/null; then
+            echo "::error::.node-version ($(cat .node-version)) and .nvmrc ($(cat .nvmrc)) differ; keep them the same."
+            exit 1
+          fi
       - name: eslint
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: yarn turbo run lint --output-logs=errors-only

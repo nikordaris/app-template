@@ -5,6 +5,9 @@
 #
 # Sourced by scripts/*.sh and .github/workflows/*.yml; keep it to plain KEY=value lines, and quote
 # values with spaces.
+#
+# In the template repository itself, leave every id below empty: copies start from this file, and
+# `yarn init-app` blanks them anyway so a copy never posts to another repo's board or sites.
 
 # Shown in PR preview names in Expo Go ("MyApp #12 · add-login") and on the preview sites.
 APP_DISPLAY_NAME="MyApp"

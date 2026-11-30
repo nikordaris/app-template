@@ -75,8 +75,12 @@ update(
   'package.json',
   json((pkg) => ({ ...pkg, name: slug })),
 );
+// The per-app ids belong to the template repo (if it has any), never to a copy: a copy that kept
+// them would post to the template's board, Amplify app, and Storybook site.
 update('scripts/repo-config.sh', (text) =>
-  text.replace(/^APP_DISPLAY_NAME=.*$/m, `APP_DISPLAY_NAME="${name.replace(/[^\w .#-]/g, '')}"`),
+  text
+    .replace(/^APP_DISPLAY_NAME=.*$/m, `APP_DISPLAY_NAME="${name.replace(/[^\w .#-]/g, '')}"`)
+    .replace(/^(PROJECT_OWNER|PROJECT_NUMBER|AMPLIFY_APP_ID|STORYBOOK_URL)=.*$/gm, '$1='),
 );
 update('packages/backend/amplify/cdk/tags.ts', (text) =>
   text
@@ -89,7 +93,7 @@ update('packages/backend/README.md', (text) =>
     .replace(/`Repository=[^`]*`/, `\`Repository=${repo.split('/')[1] ?? slug}\``),
 );
 update('.github/ISSUE_TEMPLATE/config.yml', (text) =>
-  text.replace('https://github.com/OWNER/REPO/', `https://github.com/${repo}/`),
+  text.replace(/https:\/\/github\.com\/[^/\s]+\/[^/\s]+\//, `https://github.com/${repo}/`),
 );
 update('README.md', (text) => text.replace(/^# .*$/m, `# ${name}`));
 
@@ -99,4 +103,15 @@ if (formattable.length && fs.existsSync(prettier)) {
   execFileSync(prettier, ['--write', ...formattable], { cwd: root, stdio: 'ignore' });
 }
 
-console.log(`\nDone. Next: docs/template-setup.md (AWS, Expo, GitHub), then \`yarn install\`.`);
+// yarn.lock records the root workspace by name, so renaming package.json would make CI's and
+// Amplify's `yarn install --immutable` fail until the lockfile is regenerated.
+try {
+  execFileSync('yarn', ['install', '--mode=update-lockfile'], { cwd: root, stdio: 'inherit' });
+  console.log('updated yarn.lock');
+} catch {
+  console.error('\n`yarn install` failed; run it yourself and commit yarn.lock before pushing.');
+  process.exitCode = 1;
+}
+
+console.log('\nDone. Commit these changes (including yarn.lock), then continue with');
+console.log('docs/template-setup.md (AWS, Expo, GitHub).');

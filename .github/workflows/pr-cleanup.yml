@@ -16,7 +16,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: bash scripts/storybook-publish.sh --remove-pr "${{ github.event.pull_request.number }}"
+      # Without STORYBOOK_URL (scripts/repo-config.sh) ci.yml never published a preview.
+      - name: Read repo config
+        id: config
+        run: |
+          . scripts/repo-config.sh
+          if [ -n "$STORYBOOK_URL" ]; then echo "enabled=true" >>"$GITHUB_OUTPUT"; else
+            echo "::notice::STORYBOOK_URL is empty in scripts/repo-config.sh; no Storybook preview to remove."
+            echo "enabled=false" >>"$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.enabled == 'true'
+        run: bash scripts/storybook-publish.sh --remove-pr "${{ github.event.pull_request.number }}"
         env:
           GH_TOKEN: ${{ github.token }}
 

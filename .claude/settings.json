@@ -34,7 +34,6 @@
       "Bash(curl -s https://*.amazonaws.com/*)"
     ]
   },
-  "enabledMcpjsonServers": ["aws-api"],
   "hooks": {
     "SessionStart": [
       {

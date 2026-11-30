@@ -5,7 +5,8 @@ applications:
       phases:
         build:
           commands:
-            - nvm use 22 || nvm install 22
+            # The exact version local dev and CI use (.node-version).
+            - nvm use "$(cat .node-version)" || nvm install "$(cat .node-version)"
             - node --version
             - corepack enable
             # Project-local download cache (.yarn/cache), which Amplify caches below.
@@ -19,7 +20,8 @@ applications:
       phases:
         preBuild:
           commands:
-            - nvm use 22 || nvm install 22
+            # The exact version local dev and CI use (.node-version).
+            - nvm use "$(cat .node-version)" || nvm install "$(cat .node-version)"
             - node --version
             - corepack enable
             # Project-local download cache (.yarn/cache), which Amplify caches below.

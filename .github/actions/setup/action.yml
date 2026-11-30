@@ -10,7 +10,8 @@ runs:
   steps:
     - uses: actions/setup-node@v7
       with:
-        node-version: '22'
+        # Same exact version as local (.node-version, read by nodenv, fnm, mise) and Amplify.
+        node-version-file: .node-version
     - run: corepack enable
       shell: bash
     # The installed tree, keyed on everything that determines it. A hit skips `yarn install`
@@ -26,7 +27,7 @@ runs:
           apps/*/node_modules
           packages/*/node_modules
           .yarn/install-state.gz
-        key: node-modules-${{ runner.os }}-node22-${{ hashFiles('yarn.lock', '.yarnrc.yml', '**/package.json') }}
+        key: node-modules-${{ runner.os }}-node${{ hashFiles('.node-version') }}-${{ hashFiles('yarn.lock', '.yarnrc.yml', '**/package.json') }}
     - name: Cache yarn downloads
       if: steps.node-modules.outputs.cache-hit != 'true'
       uses: actions/cache@v6

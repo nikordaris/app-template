@@ -145,8 +145,8 @@ the reviewer looks at Storybook screenshots only with `--visual`.
 
 ## Cloud sessions (claude.ai/code, Claude mobile app)
 
-Cloud sessions have only read-only AWS credentials (see below; AWS SSO can't run there). These
-**cannot** run, so say so instead of attempting them: `ampx sandbox`,
+Cloud sessions have no AWS credentials of their own (AWS SSO can't run there); AWS reads go
+through the AWS MCP Server connector (see below). These **cannot** run, so say so instead of attempting them: `ampx sandbox`,
 `yarn workspace @app/backend generate:outputs`, and `/qa-pr`
 (it serves the app from the laptop). The checks
 above and `yarn turbo run build-storybook` work offline. `amplify_outputs.json` is absent, so
@@ -156,22 +156,23 @@ above and `yarn turbo run build-storybook` work offline. `amplify_outputs.json` 
 deployed backend), so a schema edit and its regenerated `packages/api/src/generated/` go in the
 same PR. CI's lint job fails if they drift.
 
-**Read-only AWS debugging** goes through the `aws-api` MCP server (`.mcp.json`, tool
-`call_aws`). It runs as the IAM user `claude-debug`, whose access key is set in the cloud
-environment's variables, in us-east-1 with `READ_OPERATIONS_ONLY`. Locally it uses the default
-AWS credential chain. It can read Amplify build jobs, CloudFormation stacks and events,
-CloudWatch logs (Lambda, AppSync), metrics, X-Ray traces, and resource config. It **can't** read
-app data: DynamoDB items, S3 objects, SQS messages, secrets or SSM values, or Cognito users.
-Don't try to work around that. Recipes:
+**Read-only AWS debugging** goes through the user's **AWS MCP Server** connector (its tools are
+named `aws___*`; `aws___run_script` chains several API calls in one step). The repo ships no MCP
+config: each user connects the connector to their claude.ai account, signed in with a read-only
+role ([`docs/template-setup.md`](../../docs/template-setup.md) §6). If no `aws___*` tools are
+available, say so and ask the user to connect it rather than looking for other credentials.
 
-- Amplify build: `aws amplify list-apps`, then `list-jobs --app-id <id> --branch-name main`,
-  then `get-job … --job-id <n>`. Fetch the failing step's `logUrl` with `curl -s` (it's
-  presigned).
-- Backend deploy failure: find the stack with `aws cloudformation list-stacks`, then
-  `describe-stack-events --stack-name <name>`, and look for the first `*_FAILED` reason. Gen 2
-  nests stacks, so follow the failing nested stack.
-- Lambda: `aws logs filter-log-events --log-group-name /aws/lambda/<fn> --start-time <ms>`, or
-  a Logs Insights query with `start-query` and `get-query-results`.
+Use it only to read: Amplify build jobs, CloudFormation stacks and events, CloudWatch logs
+(Lambda, AppSync), metrics, X-Ray traces, and resource config. Don't read app data (DynamoDB
+items, S3 objects, SQS messages, secrets or SSM values, Cognito users) or change anything, even
+when the signed-in role would allow it. The usual questions:
+
+- **Why did an Amplify build fail?** Find the app's job for the branch (`main` or `pr-<N>`),
+  then the failing step; its log URL is presigned, so `curl -s` it.
+- **Why did a backend deploy fail?** Find the first `*_FAILED` event in the branch's
+  CloudFormation stacks. Gen 2 nests stacks, so follow the failing nested stack.
+- **What did a Lambda log?** Its log group is `/aws/lambda/<fn>`; filter by time or run a Logs
+  Insights query.
 
 A `SessionStart` hook (`scripts/cloud-session-start.sh`) installs dependencies when a cloud
 session starts. It puts Corepack's Yarn 4 on `PATH`, points Corepack at the npm registry
@@ -276,8 +277,8 @@ The `App preview` workflow runs on each push (`pull_request`) and when Amplify's
 (`check_run`, from `main`'s copy). Its "Decide what to publish" step logs why it did or didn't
 publish: `gh api "$R/actions/workflows/app-preview.yml/runs?per_page=10"`,
 then read that run's log. A status reading "Waiting for this PR's backend to deploy" on a
-`preview/*` PR depends on Amplify: diagnose its build with the `aws-api` MCP (read-only; see
-"Cloud sessions"). The Amplify app is `AMPLIFY_APP_ID` in `scripts/repo-config.sh` (`$APP` below), and each PR's preview is Amplify
+`preview/*` PR depends on Amplify: diagnose its build with the AWS MCP Server connector (read-only;
+see "Cloud sessions"). The Amplify app is `AMPLIFY_APP_ID` in `scripts/repo-config.sh` (`$APP` below), and each PR's preview is Amplify
 branch `pr-<N>`.
 
 1. **GitHub:** `gh api $R/commits/<head sha>/check-runs` and find
@@ -304,6 +305,6 @@ branch `pr-<N>`.
 A PR's backend stacks should be gone once it closes. A root stack left in `DELETE_FAILED` leaves
 resources behind; report it with the failing resource's reason rather than trying to fix it.
 
-The MCP can't start or stop builds. If a build needs re-running and no code change is due, say
+Don't start or stop builds through the connector, even if its role allows it. If a build needs re-running and no code change is due, say
 so and let the user choose: **Redeploy this version** in the Amplify console, or an empty commit
 (`git commit --allow-empty -m "Re-run the Amplify preview"`) pushed to the PR branch.

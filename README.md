@@ -4,7 +4,7 @@ Monorepo template: **Yarn workspaces**, **Turborepo**, **Expo SDK 58** (mobile, 
 
 <!-- Template: replace the paragraph above with what your app does. -->
 
-**Starting a new app?** Follow [docs/template-setup.md](docs/template-setup.md): `yarn init-app` renames the placeholders, and each later step (AWS, Expo, Storybook, project board) turns on another part of the pipeline. Until then those steps skip, so CI passes on a fresh copy.
+**Starting a new app?** Click **Use this template** (make the new repo private if you want PR previews: Amplify won't run them for a public repo with a backend), then follow [docs/template-setup.md](docs/template-setup.md): `yarn init-app` renames the placeholders, and each later step (AWS, Expo, Storybook, project board) turns on another part of the pipeline. Until then those steps skip, so CI passes on a fresh copy.
 
 Product intent, domain rules, and architecture live in **[docs/README.md](docs/README.md)**. Repo-wide conventions for tools and agents are in **[AGENTS.md](AGENTS.md)**.
 
@@ -14,7 +14,7 @@ Product intent, domain rules, and architecture live in **[docs/README.md](docs/R
 - **Backend** (`packages/backend`): Cognito email + password auth (pre-token claims, password flows), AppSync on DynamoDB, CDK extensions with per-environment config, tags, and delete-on-destroy.
 - **Clients**: `@app/auth` (Cognito over `fetch`) and `@app/api` (AppSync over `fetch`, generated operations, React Query hooks). No Amplify frontend SDK.
 - **CI** (`.github/workflows/ci.yml`): Prettier, ESLint, typecheck, GraphQL codegen drift, Vitest, and Storybook builds, with cached installs and per-task turbo caches.
-- **Previews**: every PR gets an Amplify preview, an Expo Go preview (QR comment), and a Storybook preview with before/after screenshots. `preview/*` branches get their own backend.
+- **Previews**: every PR gets an Amplify preview, an Expo Go preview for iOS (QR comment), and a Storybook preview with before/after screenshots. `preview/*` branches get their own backend.
 - **Agents**: issue forms, a PR template, Dependabot, Claude Code skills (`/new-issue`, `/work-issue`, `/verify`, `/review-pr`, `/fix-pr`, `/qa-pr`), an independent reviewer agent, Cursor rules mirrored into `.claude/rules/`, and a board-status workflow driven by `status/*` labels.
 
 ## Storybook
@@ -37,7 +37,7 @@ Install once from the repo root (`yarn install`). Each README lists the scripts 
 
 ## Local development
 
-**Prerequisites:** Node **22** (see `.nvmrc`, matches CI and Amplify Hosting in [`amplify.yml`](amplify.yml)); Node 20.18+ also satisfies `engines` for local work. [Corepack](https://nodejs.org/api/corepack.html) enabled so Yarn 4 matches `packageManager` in `package.json`.
+**Prerequisites:** Node **22**, the exact version in `.node-version` (nodenv, fnm, mise) and `.nvmrc` (nvm); CI and Amplify Hosting ([`amplify.yml`](amplify.yml)) read the same file. Node 20.18+ also satisfies `engines`, but 23 and later don't. Bump both files together; CI fails if they differ. [Corepack](https://nodejs.org/api/corepack.html) enabled so Yarn 4 matches `packageManager` in `package.json`.
 
 ```bash
 corepack enable

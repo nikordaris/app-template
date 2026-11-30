@@ -38,7 +38,8 @@ mode() {
   fi
   local source="${AWS_PULL_REQUEST_SOURCE_BRANCH:-}"
   if [ -z "$source" ]; then
-    # Unconfirmed variable name: show what Amplify does provide, then fall back to shared.
+    # Documented for PR builds, but if it's ever missing, show what Amplify does provide and fall
+    # back to shared.
     echo "amplify-preview: AWS_PULL_REQUEST_SOURCE_BRANCH is unset; PR variables:" \
       "$(env | grep -o '^AWS_PULL_REQUEST[A-Z_]*' | tr '\n' ' ')" >&2
   fi

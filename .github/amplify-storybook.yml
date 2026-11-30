@@ -1,7 +1,8 @@
 #  Amplify build spec for the `storybook` branch.
 #
-#  The `storybook` branch holds a prebuilt static site (see
-#  .github/workflows/storybook-site.yml), so there is nothing to compile here.
+#  The `storybook` branch holds a prebuilt static site (published by the
+#  `storybook-preview` job in .github/workflows/ci.yml through
+#  scripts/storybook-publish.sh), so there is nothing to compile here.
 #  This file is copied to the root of that branch at publish time.
 #
 #  Deliberately has no `applications:` array: the root amplify.yml on `main`

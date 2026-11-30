@@ -44,7 +44,7 @@ With `R=repos/$(bash scripts/repo.sh)`:
 - **Previews:** the "Expo preview" status (`$R/commits/<head sha>/status`) and the "AWS Amplify
   Console Web Preview" check run. If the Amplify check is missing, has been queued or in
   progress for more than about 30 minutes, or failed, or the Expo preview failed, diagnose it
-  with the `aws-api` MCP: "When the Expo preview is stuck or missing" in
+  with the AWS MCP Server connector: "When the Expo preview is stuck or missing" in
   `.claude/rules/claude.md`. Treat the cause like any other CI failure.
 
 ## 2. Signal In Progress
@@ -80,7 +80,7 @@ proceed without checking in. Address the clear items first, then ask.
 - **Changes:** keep them to what the feedback and failures ask for. Follow the change flow and
   rules as in `/work-issue`.
 - **Stuck previews:** a preview that failed because of the code gets a code fix. One that is
-  stuck or never ran with nothing to fix needs a re-run, which the read-only MCP can't start:
+  stuck or never ran with nothing to fix needs a re-run, which agents don't start through the connector:
   ask the user, with the questions procedure, whether to push an empty commit or redeploy in the
   Amplify console.
 - **Checkpoints:** checkpoint after each item or two. Intermediate commits end with `[skip-cd]`
