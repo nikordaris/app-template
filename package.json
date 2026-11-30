@@ -35,13 +35,13 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.13.0",
     "husky": "^9.1.6",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.2",
     "pixelmatch": "^7.2.0",
-    "playwright": "^1.63.0",
+    "playwright": "^1.65.1",
     "pngjs": "^7.0.0",
-    "prettier": "^3.9.9",
+    "prettier": "^3.10.1",
     "qrcode-terminal": "^0.12.0",
-    "turbo": "^2.11.6",
+    "turbo": "^2.11.13",
     "typescript": "^5.6.3"
   },
   "lint-staged": {
