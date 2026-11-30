@@ -19155,7 +19155,7 @@ __metadata:
     eslint: "npm:^9.13.0"
     husky: "npm:^9.1.6"
     lint-staged: "npm:^17.6.0"
-    pixelmatch: "npm:^7.2.0"
+    pixelmatch: "npm:^8.0.0"
     playwright: "npm:^1.63.0"
     pngjs: "npm:^7.0.0"
     prettier: "npm:^3.9.9"
@@ -20315,14 +20315,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pixelmatch@npm:^7.2.0":
-  version: 7.2.0
-  resolution: "pixelmatch@npm:7.2.0"
+"pixelmatch@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "pixelmatch@npm:8.0.0"
   dependencies:
     pngjs: "npm:^7.0.0"
   bin:
     pixelmatch: bin/pixelmatch
-  checksum: 10c0/d8a2454ecf3a977738d6050ed087effa0a9f1b53a0da92d37381a74bb04db5c21e14cfcd41965fbdac4a5967aa5ff2525e2afe9826a77eae043b8339dafc53b6
+  checksum: 10c0/fe20b28728fc50ac1b913bb6f7a8712050f361462ae44a632197994aa851ebb4b0ca876ed349ca7e048f9af60e4dfc923bed2bb8cc27a87ac2e7ce547f6b5f52
   languageName: node
   linkType: hard
 
