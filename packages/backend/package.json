@@ -22,22 +22,22 @@
   "dependencies": {
     "@app/domain": "workspace:*",
     "@aws-amplify/backend": "^1.25.1",
-    "@aws-amplify/backend-cli": "^1.10.0",
+    "@aws-amplify/backend-cli": "^1.10.1",
     "@aws-appsync/utils": "2.1.1",
-    "@aws-sdk/types": "^3.974.6",
-    "aws-cdk-lib": "^2.272.0",
+    "@aws-sdk/types": "^3.975.1",
+    "aws-cdk-lib": "^2.278.0",
     "constructs": "^10.8.1"
   },
   "devDependencies": {
     "@app/config": "workspace:*",
-    "@aws-amplify/data-construct": "^1.17.8",
+    "@aws-amplify/data-construct": "^1.17.10",
     "@aws-amplify/graphql-generator": "^0.5.4",
     "@aws-appsync/eslint-plugin": "^2.0.2",
-    "@types/node": "^26.6.4",
+    "@types/node": "^26.6.11",
     "eslint": "^9.13.0",
     "graphql": "^15.8.0",
     "tsx": "^4.23.15",
     "typescript": "^5.6.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   }
 }
